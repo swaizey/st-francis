@@ -1,0 +1,261 @@
+.navbar {
+  width:100%;
+  position:absolute;
+
+  top:0;
+  left:0;
+
+  z-index:50;
+
+  background:transparent;
+
+  padding:25px 0;
+}
+
+
+
+.container {
+
+  max-width:1280px;
+
+  margin:auto;
+
+  padding:0 40px;
+
+
+  display:flex;
+
+  align-items:center;
+
+  justify-content:space-between;
+
+}
+
+
+
+/* LOGO */
+
+.logo {
+
+  display:flex;
+
+  align-items:center;
+
+}
+
+
+
+.logo img {
+
+  object-fit:contain;
+
+}
+
+
+
+/* DESKTOP MENU */
+
+.menu {
+
+  display:flex;
+
+  align-items:center;
+
+  gap:38px;
+
+}
+
+
+
+.link {
+
+  color:#f5eeee;
+
+  text-decoration:none;
+
+  font-size:20px;
+
+  font-weight:500;
+
+  letter-spacing:.4px;
+
+  transition:.3s;
+
+}
+
+
+
+.link:hover {
+
+  color:#d8b27c;
+
+}
+
+
+
+/* SUPPORT */
+
+.support {
+
+  display:flex;
+
+  align-items:center;
+
+  gap:8px;
+
+
+  background:#d8b27c;
+
+  color:#3b2415;
+
+
+  padding:12px 22px;
+
+
+  text-decoration:none;
+
+  font-weight:600;
+
+}
+
+
+
+/* HAMBURGER */
+
+.hamburger {
+
+  display:none;
+
+  border:none;
+
+  background:none;
+
+  cursor:pointer;
+
+  color:#3b2415;
+
+  z-index:100;
+
+}
+
+
+
+/* MOBILE LOGO */
+
+.mobileLogo {
+
+  display:none;
+
+}
+
+
+
+/* OVERLAY */
+
+.overlay {
+
+  display:none;
+
+}
+
+.closeButton {
+  position:absolute;
+  display:none;
+  top:25px;
+  right:25px;
+
+  background:none;
+  border:none;
+
+  color:#f5ebdd;
+    
+  cursor:pointer;
+}
+
+
+@media(max-width:900px){
+
+
+.hamburger {
+
+  display:block;
+
+  background:none;
+
+  border:none;
+
+  cursor:pointer;
+
+  color:#3b2415;
+
+  z-index:300;
+
+}
+
+
+.closeButton {
+    display:block;
+ 
+    z-index: 3000;
+}
+
+.menu {
+
+  position:fixed;
+
+  top:0;
+  left:0;
+
+  width:85%;
+  height:100vh;
+
+  background:#744f37;
+
+  display:flex;
+
+  flex-direction:column;
+
+  padding:100px 35px 40px;
+
+  gap:30px;
+
+
+  transform:translateX(-100%);
+
+  transition:transform .4s ease;
+
+
+  z-index:300;
+
+}
+
+
+
+.open {
+
+  transform:translateX(0);
+
+}
+
+
+
+.overlay {
+
+  position:fixed;
+
+  inset:0;
+
+  background:rgba(0,0,0,.45);
+
+  z-index:100;
+
+}
+.mobileLogo{
+    display:block;
+    position:absolute;
+    bottom:200px;
+    left:25px;
+    z-index:300;
+}
+
+}

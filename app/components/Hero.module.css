@@ -1,0 +1,236 @@
+.hero {
+
+  height:100vh;
+  width:100%;
+
+  position:relative;
+
+  display:flex;
+
+  align-items:center;
+
+
+  background-image:url("/Hero.png");
+
+  background-size:cover;
+
+  background-position:center;
+
+
+}
+
+
+
+/* Brown cinematic overlay */
+
+.overlay {
+
+  position:absolute;
+
+  inset:0;
+
+
+  background:
+  linear-gradient(
+    90deg,
+    rgba(116,79,55,0.92) 0%,
+    rgba(116,79,55,0.65) 35%,
+    rgba(116,79,55,0.25) 75%,
+    rgba(116,79,55,0.15) 100%
+  );
+
+}
+
+
+
+/* Text */
+
+.content {
+
+  position:relative;
+
+  z-index:2;
+
+
+  max-width:1280px;
+
+  width:100%;
+
+  margin:auto;
+
+  padding:0 40px;
+
+
+  color:#f5ebdd;
+
+}
+
+
+
+.subtitle {
+
+  font-family:"Montserrat",sans-serif;
+
+  letter-spacing:4px;
+
+  font-size:14px;
+
+  color:#d8b27c;
+
+  margin-bottom:25px;
+
+}
+
+
+
+.title {
+
+  font-family:"Cormorant Garamond",serif;
+
+  font-size:78px;
+
+  font-weight:500;
+
+  line-height:1.05;
+
+  margin:0 0 25px;
+
+}
+
+
+
+.description {
+
+  max-width:520px;
+
+
+  font-family:"Libre Baskerville",serif;
+
+
+  font-size:18px;
+
+  line-height:1.8;
+
+
+  color:#f5ebdd;
+
+  margin-bottom:40px;
+
+}
+
+
+
+/* Buttons */
+
+.buttons {
+
+  display:flex;
+
+  gap:20px;
+
+}
+
+
+
+.primary {
+
+  background:#d8b27c;
+
+  color:#3b2415;
+
+  padding:15px 35px;
+
+  text-decoration:none;
+
+  font-weight:600;
+
+  transition:.3s;
+
+}
+
+
+
+.primary:hover {
+
+  background:#ecd0a5;
+
+}
+
+
+
+.secondary {
+
+  border:1px solid #f5ebdd;
+
+  color:#f5ebdd;
+
+  padding:15px 35px;
+
+  text-decoration:none;
+
+  transition:.3s;
+
+}
+
+
+
+.secondary:hover {
+
+  background:#f5ebdd;
+
+  color:#3b2415;
+
+}
+
+
+
+
+
+@media(max-width:900px){
+
+
+.hero {
+
+  height:100vh;
+
+  background-position:center;
+
+}
+
+
+
+.content {
+
+  padding:0 25px;
+
+}
+
+
+
+.title {
+
+  font-size:52px;
+
+}
+
+
+
+.description {
+
+  font-size:26px;
+
+}
+
+
+
+.buttons {
+
+  flex-direction:column;
+
+  width:220px;
+
+}
+
+
+
+}
