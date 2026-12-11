@@ -1,0 +1,95 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import Nav from '../components/Nav.jsx'
+import './Profile.css'
+
+const ProfileIcon = ({ name }) => {
+  const paths = {
+    person: <><circle cx="12" cy="7" r="4" /><path d="M4 21v-2a8 8 0 0 1 16 0v2Z" /></>,
+    email: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>,
+    phone: <path d="M7.1 3.5 9.5 7a2 2 0 0 1-.2 2.5l-1.1 1.1a14 14 0 0 0 5.2 5.2l1.1-1.1a2 2 0 0 1 2.5-.2l3.5 2.4a2 2 0 0 1 .7 2.5l-.7 1.4a2 2 0 0 1-2.1 1.1A19 19 0 0 1 2.1 5.6a2 2 0 0 1 1.1-2.1l1.4-.7a2 2 0 0 1 2.5.7Z" />,
+    address: <><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3Z" /><path d="M9 21v-6h6v6" /></>,
+    chat: <><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8Z" /><path d="M8 12h8" /></>,
+    logout: <><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></>,
+    edit: <><path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15Z" /></>,
+    chevron: <path d="m9 18 6-6-6-6" />,
+  }
+
+  return (
+    <svg
+      aria-hidden="true"
+      width="25"
+      height="25"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {paths[name]}
+    </svg>
+  )
+}
+
+const Profile = () => {
+  const [notice, setNotice] = useState('')
+
+  return (
+    <main className="profile-page">
+      <section className="profile-hero" aria-label="Parish landscape" />
+
+      <header className="profile-identity">
+        <div className="profile-avatar" aria-label="Adigwe Patrick profile initials">AP</div>
+        <h1>Adigwe Patrick</h1>
+        <p>Member</p>
+      </header>
+
+      <div className="profile-content">
+        <section className="profile-details" aria-labelledby="profile-details-title">
+          <div className="profile-details-heading">
+            <h2 id="profile-details-title"><ProfileIcon name="person" />My Details</h2>
+            <button type="button" className="profile-edit-button" onClick={() => setNotice('Profile editing is not connected yet.')}>
+              <ProfileIcon name="edit" />
+              <span>Edit Profile</span>
+            </button>
+          </div>
+
+          <dl className="profile-details-list">
+            <div className="profile-detail-row">
+              <ProfileIcon name="email" />
+              <div><dt>Email Address</dt><dd>patrick.adigwe@gmail.com</dd></div>
+            </div>
+            <div className="profile-detail-row">
+              <ProfileIcon name="phone" />
+              <div><dt>Phone Number</dt><dd>0803 123 4567</dd></div>
+            </div>
+            <div className="profile-detail-row">
+              <ProfileIcon name="address" />
+              <div><dt>Address</dt><dd>123 Church Street, Onitsha, Anambra State</dd></div>
+            </div>
+          </dl>
+        </section>
+
+        <div className="profile-actions">
+          <button type="button" className="profile-action" onClick={() => setNotice('Chat is not connected yet.')}>
+            <ProfileIcon name="chat" />
+            <span className="profile-action-copy"><strong>Chat</strong><small>Get in touch with the parish</small></span>
+            <ProfileIcon name="chevron" />
+          </button>
+          <Link className="profile-action" to="/login">
+            <ProfileIcon name="logout" />
+            <span className="profile-action-copy"><strong>Log Out</strong><small>Sign out from your account</small></span>
+            <ProfileIcon name="chevron" />
+          </Link>
+        </div>
+
+        {notice && <p className="profile-notice" role="status">{notice}</p>}
+      </div>
+
+      <Nav />
+    </main>
+  )
+}
+
+export default Profile

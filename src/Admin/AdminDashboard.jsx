@@ -1,0 +1,366 @@
+import { useState } from 'react'
+import churchImage from '../assets/church.png'
+import './AdminDashboard.css'
+import Users from './Users.jsx'
+import Societies from './Societies.jsx'
+import Activity from './Activity.jsx'
+import AnnouncementManagement from './Announcement.jsx'
+import Media from './Media.jsx'
+
+const iconPaths = {
+  menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
+  bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
+  dashboard: <><rect x="3" y="3" width="8" height="8" rx="1" /><rect x="13" y="3" width="8" height="5" rx="1" /><rect x="13" y="10" width="8" height="11" rx="1" /><rect x="3" y="13" width="8" height="8" rx="1" /></>,
+  people: <><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1m1-14a3 3 0 0 1 0 6m2 2a5 5 0 0 1 3 5v1" /></>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18m-13 4h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" /></>,
+  megaphone: <><path d="m3 11 18-6v14L3 13v-2Z" /><path d="M7 14v5a2 2 0 0 0 2 2h2l-1-5m10-9v12" /></>,
+  image: <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></>,
+  settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4L7.3 15a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 2Z" /></>,
+  chart: <><path d="M4 20v-6h4v6m4 0V9h4v11m4 0V4h4v16" /></>,
+  bolt: <path d="m13 2-3 9h7L9 22l2-9H5l8-11Z" />,
+  plusPerson: <><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1m5-13v6m-3-3h6" /></>,
+  eventAdd: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18m9 4v6m-3-3h6" /></>,
+  arrow: <><path d="M5 12h14m-6-6 6 6-6 6" /></>,
+  star: <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" />,
+  chevron: <path d="m7 10 5 5 5-5" />,
+  check: <path d="m5 12 4 4L19 6" />,
+}
+
+function Icon({ name, size = 20, className = '' }) {
+  return (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {iconPaths[name]}
+    </svg>
+  )
+}
+
+const navigation = [
+  { label: 'Dashboard', icon: 'dashboard' },
+  { label: 'Users and Parishioners', icon: 'people' },
+  { label: 'Societies', icon: 'people' },
+  { label: 'Parish Activities', icon: 'calendar' },
+  { label: 'Announcements and Events', icon: 'megaphone' },
+  { label: 'Media', icon: 'image' },
+  { label: 'Others', icon: 'settings', expandable: true },
+]
+
+const registrations = [
+  { name: 'Chinedu Okafor', date: 'Dec 10, 2026' },
+  { name: 'Ngozi Eze', date: 'Dec 09, 2026' },
+  { name: 'Ikechukwu Uche', date: 'Dec 09, 2026' },
+  { name: 'Amaka Nwosu', date: 'Dec 08, 2026' },
+  { name: 'Emmanuel Dike', date: 'Dec 08, 2026' },
+]
+
+const events = [
+  { month: 'DEC', day: '14', title: 'Parish Retreat', time: '8:00 AM – 4:00 PM', place: 'Parish Hall' },
+  { month: 'DEC', day: '21', title: 'Carols Service', time: '6:00 PM – 9:00 PM', place: 'Church Auditorium' },
+  { month: 'DEC', day: '25', title: 'Christmas Mass', time: '9:00 AM – 12:00 PM', place: 'Main Church' },
+]
+
+const ranges = {
+  'This Month': { values: [700, 1450, 1050, 1530], labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'] },
+  'Last 3 Months': { values: [900, 1180, 1320, 1530], labels: ['Oct', 'Nov', 'Dec', 'Jan'] },
+  'Last 6 Months': { values: [480, 760, 920, 1150], labels: ['Aug', 'Oct', 'Dec', 'Jan'] },
+}
+
+function GrowthChart({ range }) {
+  const { values, labels } = ranges[range]
+  const points = values.map((value, index) => {
+    const x = 48 + index * 205
+    const y = 165 - (value / 2000) * 140
+    return { x, y }
+  })
+  const line = points.map(({ x, y }, index) => `${index === 0 ? 'M' : 'L'} ${x} ${y}`).join(' ')
+  const area = `${line} L ${points[points.length - 1].x} 165 L ${points[0].x} 165 Z`
+
+  return (
+    <svg className="growth-chart" viewBox="0 0 690 205" role="img" aria-label={`${range} parish growth chart`}>
+      <defs>
+        <linearGradient id="growth-fill" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="#a51625" stopOpacity=".22" />
+          <stop offset="100%" stopColor="#a51625" stopOpacity=".02" />
+        </linearGradient>
+      </defs>
+      {[25, 60, 95, 130, 165].map((y, index) => (
+        <g key={y}>
+          <line x1="48" y1={y} x2="663" y2={y} className="chart-grid" />
+          <text x="30" y={y + 4} className="chart-y-label">{(2000 - index * 500).toLocaleString()}</text>
+        </g>
+      ))}
+      {points.map(({ x }) => <line key={x} x1={x} y1="25" x2={x} y2="165" className="chart-grid chart-grid-vertical" />)}
+      <path d={area} fill="url(#growth-fill)" />
+      <path d={line} className="chart-line" />
+      {points.map(({ x, y }, index) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r="4.5" className="chart-point" />
+          <text x={x} y="187" className="chart-x-label">{labels[index]}</text>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function AdminDashboard() {
+  const [range, setRange] = useState('This Month')
+  const [activePage, setActivePage] = useState('Dashboard')
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const [adminMenuOpen, setAdminMenuOpen] = useState(false)
+
+  const selectPage = (label) => {
+    setActivePage(label)
+    setIsMobileMenuOpen(false)
+    if (label === 'Dashboard' || label === 'Users and Parishioners' || label === 'Societies' || label === 'Parish Activities' || label === 'Announcements and Events' || label === 'Media') setNotice('')
+    else setNotice(`${label} management is not connected yet.`)
+  }
+
+  const handleQuickAction = (label) => {
+    setNotice(`${label} is not connected to a parish management workflow yet.`)
+  }
+
+  return (
+    <div className={`admin-shell${isSidebarCollapsed ? ' sidebar-collapsed' : ''}${isMobileMenuOpen ? ' mobile-menu-open' : ''}`}>
+      {isMobileMenuOpen && <button className="admin-scrim" type="button" aria-label="Close navigation" onClick={() => setIsMobileMenuOpen(false)} />}
+      <aside className="admin-sidebar">
+        <div className="admin-brand">
+          <div className="admin-brand-mark"><Icon name="people" size={40} /></div>
+          <h2>St Francis of Asisi Parish</h2>
+          <p>Admin Panel</p>
+        </div>
+        <nav className="admin-nav" aria-label="Admin navigation">
+          {navigation.map((item) => (
+            <button
+              className={`admin-nav-item${activePage === item.label ? ' active' : ''}`}
+              key={item.label}
+              type="button"
+              onClick={() => selectPage(item.label)}
+              aria-current={activePage === item.label ? 'page' : undefined}
+              title={isSidebarCollapsed ? item.label : undefined}
+            >
+              <Icon name={item.icon} size={22} />
+              <span>{item.label}</span>
+              {item.expandable && <Icon className="nav-chevron" name="chevron" size={17} />}
+            </button>
+          ))}
+        </nav>
+        <div className="admin-sidebar-art" style={{ backgroundImage: `linear-gradient(180deg, transparent 4%, #791722 100%), url(${churchImage})` }} aria-hidden="true" />
+      </aside>
+
+      <main className="admin-main">
+        <header className="admin-topbar">
+          <button
+            type="button"
+            className="topbar-icon-button menu-toggle"
+            aria-label="Toggle navigation"
+            onClick={() => {
+              setIsSidebarCollapsed((collapsed) => !collapsed)
+              setIsMobileMenuOpen((open) => !open)
+            }}
+          >
+            <Icon name="menu" size={24} />
+          </button>
+          <div className="topbar-actions">
+            <div className="topbar-popover-anchor">
+              <button
+                type="button"
+                className="topbar-icon-button notification-button"
+                aria-label="Notifications (3 unread)"
+                aria-expanded={notificationsOpen}
+                onClick={() => {
+                  setNotificationsOpen((open) => !open)
+                  setAdminMenuOpen(false)
+                }}
+              >
+                <Icon name="bell" size={21} />
+                <span className="notification-count">3</span>
+              </button>
+              {notificationsOpen && (
+                <div className="admin-popover">
+                  <strong>Notifications</strong>
+                  <p>3 new parish updates</p>
+                  <p>Next event: Parish Retreat · Dec 14</p>
+                </div>
+              )}
+            </div>
+            <div className="topbar-popover-anchor">
+              <button
+                type="button"
+                className="admin-profile-button"
+                aria-expanded={adminMenuOpen}
+                onClick={() => {
+                  setAdminMenuOpen((open) => !open)
+                  setNotificationsOpen(false)
+                }}
+              >
+                <span className="profile-avatar"><Icon name="user" size={19} /></span>
+                <span>Admin</span>
+                <Icon name="chevron" size={16} />
+              </button>
+              {adminMenuOpen && (
+                <div className="admin-popover profile-popover">
+                  <strong>Parish Administrator</strong>
+                  <button type="button" onClick={() => setNotice('Account settings are not connected yet.')}>Account settings</button>
+                  <button type="button" onClick={() => setNotice('Sign out is not connected yet.')}>Sign out</button>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+
+        <div className="admin-content">
+          {notice && (
+            <div className="admin-notice" role="status">
+              <span>{notice}</span>
+              <button type="button" aria-label="Dismiss message" onClick={() => setNotice('')}>×</button>
+            </div>
+          )}
+
+          {activePage === 'Users and Parishioners' ? (
+            <Users onNotice={setNotice} />
+          ) : activePage === 'Societies' ? (
+            <Societies onNotice={setNotice} />
+          ) : activePage === 'Parish Activities' ? (
+            <Activity onNotice={setNotice} />
+          ) : activePage === 'Announcements and Events' ? (
+            <AnnouncementManagement onNotice={setNotice} />
+          ) : activePage === 'Media' ? (
+            <Media onNotice={setNotice} />
+          ) : (
+            <>
+          <div className="dashboard-heading">
+            <div>
+              <h1>Dashboard</h1>
+              <p>Welcome back, Admin!</p>
+            </div>
+            <label className="range-select">
+              <Icon name="calendar" size={17} />
+              <select aria-label="Dashboard date range" value={range} onChange={(event) => setRange(event.target.value)}>
+                {Object.keys(ranges).map((option) => <option key={option}>{option}</option>)}
+              </select>
+              <Icon name="chevron" size={16} />
+            </label>
+          </div>
+
+          <section className="stat-grid" aria-label="Parish summary">
+            {[
+              { label: 'Total Parishioners', value: '2,480', icon: 'people', color: 'red' },
+              { label: 'Total Societies', value: '28', icon: 'people', color: 'green' },
+              { label: 'Upcoming Events', value: '12', icon: 'calendar', color: 'orange' },
+              { label: 'Announcements', value: '8', icon: 'megaphone', color: 'purple' },
+            ].map((stat) => (
+              <article className={`stat-card ${stat.color}`} key={stat.label}>
+                <span className="stat-icon"><Icon name={stat.icon} size={26} /></span>
+                <div className="stat-copy"><strong>{stat.value}</strong><span>{stat.label}</span></div>
+                <span className="stat-bars" aria-hidden="true"><i /><i /><i /><i /></span>
+              </article>
+            ))}
+          </section>
+
+          <div className="dashboard-main-grid">
+            <section className="panel growth-panel">
+              <div className="panel-heading growth-heading">
+                <div className="panel-title"><Icon name="chart" size={22} /><h2>Parish Growth Overview</h2></div>
+                <div className="chart-range-tabs" role="group" aria-label="Chart range">
+                  {Object.keys(ranges).map((option) => (
+                    <button
+                      type="button"
+                      key={option}
+                      className={range === option ? 'selected' : ''}
+                      aria-pressed={range === option}
+                      onClick={() => setRange(option)}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <GrowthChart range={range} />
+            </section>
+
+            <section className="panel quick-actions-panel">
+              <div className="quick-actions-heading"><Icon name="bolt" size={21} /><h2>Quick Actions</h2></div>
+              <div className="quick-actions-list">
+                {[
+                  { label: 'Add New Parishioner', icon: 'plusPerson' },
+                  { label: 'Create Event', icon: 'eventAdd' },
+                  { label: 'Post Announcement', icon: 'megaphone' },
+                  { label: 'Upload Media', icon: 'image' },
+                ].map((action) => (
+                  <button type="button" key={action.label} onClick={() => handleQuickAction(action.label)}>
+                    <Icon name={action.icon} size={21} /><span>{action.label}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          <div className="dashboard-lower-grid">
+            <section className="panel registrations-panel">
+              <div className="panel-heading">
+                <div className="panel-title"><Icon name="people" size={21} /><h2>Recent Registrations</h2></div>
+                <button className="view-all-button" type="button" onClick={() => selectPage('Users and Parishioners')}>View All <Icon name="arrow" size={17} /></button>
+              </div>
+              <ul className="registration-list">
+                {registrations.map((person) => (
+                  <li key={person.name}>
+                    <span className="registration-avatar"><Icon name="user" size={17} /></span>
+                    <strong>{person.name}</strong>
+                    <time>{person.date}</time>
+                    <span className="status-pill"><Icon name="check" size={12} />Active</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="panel upcoming-panel">
+              <div className="panel-heading">
+                <div className="panel-title"><Icon name="calendar" size={21} /><h2>Upcoming Events</h2></div>
+                <button className="view-all-button" type="button" onClick={() => selectPage('Parish Activities')}>View All <Icon name="arrow" size={17} /></button>
+              </div>
+              <ul className="upcoming-list">
+                {events.map((event) => (
+                  <li key={event.title}>
+                    <time className="event-date-tile"><span>{event.month}</span><strong>{event.day}</strong></time>
+                    <span className="event-accent" />
+                    <div className="upcoming-event-copy">
+                      <strong>{event.title}</strong>
+                      <span>{event.time}</span>
+                      <span className="event-place"><span aria-hidden="true">⌖</span> {event.place}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="panel highlights-panel">
+              <div className="panel-heading"><div className="panel-title"><Icon name="star" size={21} /><h2>Parish Highlights</h2></div></div>
+              <img src={churchImage} alt="St Francis parish church" />
+              <div className="highlight-dots" aria-label="Highlight 1 of 3">
+                <span className="active" /><span /><span />
+              </div>
+            </section>
+          </div>
+            </>
+          )}
+        </div>
+      </main>
+    </div>
+  )
+}
+
+export default AdminDashboard

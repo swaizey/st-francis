@@ -1,0 +1,551 @@
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.parishioner-management {
+  min-width: 0;
+}
+
+.management-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 3px 14px;
+}
+
+.management-heading-copy {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: var(--admin-red);
+}
+
+.management-heading h1 {
+  margin: 0;
+  color: #8d1725;
+  font-family: var(--font-heading);
+  font-size: clamp(29px, 3vw, 36px);
+  line-height: 1.1;
+}
+
+.management-heading p {
+  margin: 2px 0 0;
+  color: #69616a;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-style: italic;
+}
+
+.add-parishioner-button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid #981725;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #a7192a, #861623);
+  box-shadow: 0 3px 7px rgba(130, 23, 36, .12);
+  color: white;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.add-parishioner-button:hover,
+.management-search-button:hover {
+  background: #741421;
+}
+
+.management-tabs {
+  display: flex;
+  align-items: end;
+  gap: 0;
+  margin: 0 0 10px;
+  border-bottom: 1px solid #f1dfd0;
+}
+
+.management-tabs button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 8px 20px;
+  border: 1px solid #f2dfcb;
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(120deg, #fff1dc, #ffecd2);
+  color: #8f1b28;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.management-tabs button + button {
+  margin-left: 5px;
+}
+
+.management-tabs button.active {
+  border-color: #9c1827;
+  background: linear-gradient(110deg, #a7192a, #861623);
+  color: white;
+}
+
+.pastoral-feature {
+  margin-bottom: 14px;
+}
+
+.pastoral-feature-heading {
+  min-height: 47px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px 5px;
+}
+
+.pastoral-feature-heading .panel-title {
+  gap: 9px;
+}
+
+.pastoral-feature-heading .panel-title h2 {
+  font-size: 17px;
+}
+
+.pastoral-feature-heading > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid #f3ddc2;
+  border-radius: 12px;
+  background: #fff3e1;
+  color: #8e1c28;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.pastoral-feature-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 12px 12px;
+}
+
+.pastoral-member-card {
+  min-width: 0;
+  min-height: 83px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 10px;
+  border: 1px solid #f3d9bd;
+  border-radius: 14px;
+  background: linear-gradient(115deg, #fff2df, #fff8eb);
+}
+
+.pastoral-member-avatar,
+.management-person-avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #a44c37;
+  color: white;
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.pastoral-member-avatar {
+  width: 58px;
+  height: 58px;
+  font-size: 17px;
+}
+
+.avatar-2 { background: #657f98; }
+.avatar-3 { background: #865944; }
+.avatar-4 { background: #457a7b; }
+
+.pastoral-member-card > span:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pastoral-member-card strong {
+  color: #30282b;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.pastoral-member-card em {
+  color: #766b6c;
+  font-family: var(--font-heading);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.management-table-panel {
+  overflow: hidden;
+}
+
+.management-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+}
+
+.management-search,
+.management-filter {
+  min-width: 0;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #f0ddca;
+  border-radius: 11px;
+  background: #fffdf9;
+  color: #342d31;
+}
+
+.management-search {
+  flex: 1 1 300px;
+  padding: 0 10px;
+  color: #25272d;
+}
+
+.management-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #352e32;
+  font-family: var(--font-body);
+  font-size: 12px;
+}
+
+.management-search input::placeholder {
+  color: #777078;
+}
+
+.management-filter {
+  flex: 0 1 145px;
+  padding: 0 9px 0 12px;
+  color: #3f3940;
+}
+
+.management-filter select {
+  min-width: 0;
+  flex: 1;
+  appearance: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.management-filter svg {
+  flex: 0 0 auto;
+  color: #332e32;
+}
+
+.management-search-button {
+  height: 38px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 15px;
+  border: 1px solid #951725;
+  border-radius: 11px;
+  background: linear-gradient(110deg, #a7192a, #861623);
+  color: white;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.management-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.management-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--font-body);
+  font-size: 11px;
+}
+
+.management-table thead {
+  color: #fff;
+}
+
+.management-table th {
+  height: 37px;
+  padding: 7px 9px;
+  background: linear-gradient(100deg, #a7192a, #891624);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.management-table th:first-child {
+  width: 42px;
+  padding-left: 15px;
+}
+
+.management-table th:last-child {
+  text-align: center;
+}
+
+.management-table td {
+  height: 40px;
+  padding: 5px 9px;
+  border-bottom: 1px solid #f2e7dc;
+  color: #3e3030;
+  white-space: nowrap;
+}
+
+.management-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.management-table tbody tr:hover {
+  background: #fff9f0;
+}
+
+.management-table tbody td:first-child {
+  padding-left: 15px;
+  color: #4a3a3b;
+}
+
+.management-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.management-person-avatar {
+  width: 29px;
+  height: 29px;
+  font-size: 10px;
+}
+
+.management-person strong {
+  color: #25283a;
+  font-weight: 600;
+}
+
+.management-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid #d5edc7;
+  border-radius: 20px;
+  background: #eff9e8;
+  color: #21662f;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.management-status.pending {
+  border-color: #f0d7a8;
+  background: #fff7e6;
+  color: #96621d;
+}
+
+.management-row-actions {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+}
+
+.management-row-actions button {
+  width: 23px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #a21928;
+  cursor: pointer;
+}
+
+.management-row-actions button:hover {
+  border-radius: 5px;
+  background: #ffefe1;
+}
+
+.management-empty {
+  height: 90px !important;
+  color: var(--admin-muted) !important;
+  text-align: center;
+}
+
+.management-table-footer {
+  min-height: 47px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  color: #50484d;
+  font-size: 11px;
+}
+
+.management-pagination {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.management-pagination button {
+  min-width: 28px;
+  height: 28px;
+  border: 1px solid #efd9c5;
+  border-radius: 7px;
+  background: #fffdf9;
+  color: #6b5555;
+  font-size: 12px;
+}
+
+.management-pagination button.current-page {
+  border-color: #971827;
+  background: #971827;
+  color: white;
+}
+
+.management-pagination button:disabled {
+  opacity: .48;
+}
+
+@media (max-width: 1100px) {
+  .pastoral-feature-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .management-heading {
+    align-items: flex-start;
+  }
+
+  .management-heading-copy {
+    gap: 10px;
+  }
+
+  .management-heading-copy > svg {
+    width: 31px;
+    flex: 0 0 auto;
+  }
+
+  .management-heading h1 {
+    font-size: 27px;
+  }
+
+  .management-heading p {
+    font-size: 13px;
+  }
+
+  .add-parishioner-button {
+    gap: 5px;
+    padding: 9px;
+    font-size: 11px;
+  }
+
+  .management-tabs button {
+    flex: 1;
+    gap: 6px;
+    padding: 8px 9px;
+    font-size: 11px;
+  }
+
+  .pastoral-feature-list {
+    gap: 8px;
+    padding: 0 9px 9px;
+  }
+
+  .pastoral-member-card {
+    gap: 8px;
+    padding: 7px;
+  }
+
+  .pastoral-member-avatar {
+    width: 43px;
+    height: 43px;
+    font-size: 13px;
+  }
+
+  .pastoral-member-card strong {
+    font-size: 10px;
+  }
+
+  .pastoral-member-card em {
+    font-size: 10px;
+  }
+
+  .management-filters {
+    flex-wrap: wrap;
+  }
+
+  .management-search {
+    flex-basis: 100%;
+  }
+
+  .management-filter {
+    flex: 1 1 30%;
+  }
+
+  .management-search-button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 450px) {
+  .management-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .add-parishioner-button {
+    align-self: flex-end;
+  }
+
+  .pastoral-feature-list {
+    grid-template-columns: 1fr;
+  }
+
+  .pastoral-member-card {
+    min-height: 67px;
+  }
+
+  .pastoral-member-avatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  .management-filter {
+    flex-basis: 42%;
+  }
+}

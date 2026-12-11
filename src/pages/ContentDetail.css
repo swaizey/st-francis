@@ -1,0 +1,241 @@
+.content-detail-page {
+  width: min(100%, 768px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 18px 20px calc(120px + env(safe-area-inset-bottom));
+  color: #51231f;
+  background:
+    radial-gradient(ellipse at 86% 16%, rgba(235, 239, 167, .42), transparent 35%),
+    linear-gradient(145deg, #fff5cd, #ffe7a4 58%, #fff1bd);
+  box-shadow: 0 0 45px rgba(107, 76, 33, .13);
+}
+
+.content-detail-header {
+  min-height: 82px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.content-detail-header > a,
+.content-detail-message > a {
+  width: fit-content;
+  padding: 10px 15px;
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 24px;
+  background: rgba(255, 250, 231, .88);
+  color: #702330;
+  font-weight: 700;
+}
+
+.content-detail-brand {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  text-align: right;
+  color: #702330;
+  font-family: var(--font-heading);
+}
+
+.content-detail-logo {
+  width: 40px;
+  height: 40px;
+}
+
+.content-detail-error-logo {
+  margin: 0 auto 12px;
+}
+
+.content-detail-brand-copy {
+  min-width: 0;
+}
+
+.content-detail-brand p {
+  margin: 0;
+  font-size: clamp(16px, 2.7vw, 22px);
+  font-weight: 700;
+}
+
+.content-detail-brand span {
+  color: #45633b;
+  font-size: 15px;
+  font-style: italic;
+}
+
+.content-detail-card {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 26px;
+  background: rgba(255, 250, 231, .95);
+  box-shadow: 0 7px 17px rgba(145, 103, 37, .13);
+}
+
+.content-detail-image {
+  height: clamp(230px, 48vw, 390px);
+  overflow: hidden;
+  background: linear-gradient(145deg, #f3dfa9, #728145);
+}
+
+.content-detail-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+
+.content-detail-content {
+  padding: clamp(18px, 4vw, 32px);
+}
+
+.content-detail-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #596c3c;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.content-detail-content h1 {
+  margin: 12px 0 7px;
+  color: #702330;
+  font-family: var(--font-heading);
+  font-size: clamp(30px, 5vw, 43px);
+  line-height: 1.12;
+}
+
+.content-detail-tagline {
+  margin: 0 0 16px;
+  color: #5c5148;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-style: italic;
+}
+
+.content-detail-description,
+.content-detail-extra p {
+  color: #352c26;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.content-detail-extra {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e6d6b8;
+}
+
+.content-detail-extra h2 {
+  margin: 0 0 8px;
+  color: #702330;
+  font-family: var(--font-heading);
+  font-size: 22px;
+}
+
+.content-detail-extra p {
+  margin: 8px 0;
+}
+
+.content-detail-return {
+  width: fit-content;
+  display: inline-flex;
+  margin-top: 18px;
+  padding: 12px 18px;
+  border-radius: 25px;
+  background: #802330;
+  color: #fff8e4;
+  font-weight: 700;
+}
+
+.content-detail-message {
+  max-width: 560px;
+  margin: 12vh auto 0;
+  padding: 32px;
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 25px;
+  background: rgba(255, 250, 231, .95);
+  box-shadow: 0 7px 17px rgba(145, 103, 37, .13);
+  text-align: center;
+}
+
+.content-detail-eyebrow {
+  margin: 0;
+  color: #5d733c;
+  font-weight: 700;
+}
+
+.content-detail-message h1 {
+  margin: 9px 0;
+  color: #702330;
+  font-family: var(--font-heading);
+  font-size: clamp(27px, 5vw, 38px);
+}
+
+.content-detail-message > p:not(.content-detail-eyebrow) {
+  margin: 0 0 18px;
+}
+
+@media (max-width: 600px) {
+  .content-detail-page {
+    padding: 10px 12px calc(112px + env(safe-area-inset-bottom));
+  }
+
+  .content-detail-header {
+    min-height: 70px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .content-detail-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .content-detail-header > a {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+
+  .content-detail-brand p {
+    font-size: clamp(14px, 3.7vw, 18px);
+  }
+
+  .content-detail-brand span {
+    font-size: 13px;
+  }
+
+  .content-detail-card {
+    border-radius: 20px;
+  }
+
+  .content-detail-image {
+    height: 240px;
+  }
+
+  .content-detail-content {
+    padding: 17px;
+  }
+
+  .content-detail-meta {
+    font-size: 12px;
+  }
+
+  .content-detail-content h1 {
+    font-size: clamp(26px, 7vw, 34px);
+  }
+
+  .content-detail-description,
+  .content-detail-extra p {
+    font-size: 14px;
+  }
+
+  .content-detail-message {
+    padding: 24px 18px;
+  }
+}
