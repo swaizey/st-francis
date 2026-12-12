@@ -1,0 +1,613 @@
+.app-shell {
+  width: min(100%, 768px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 12px 14px calc(110px + env(safe-area-inset-bottom));
+  overflow: visible;
+}
+
+.topbar,
+.brand,
+.section-heading,
+.heading-title,
+.announcement,
+.event,
+.event-details p,
+.announcement-copy time,
+.service-links {
+  display: flex;
+  align-items: center;
+}
+
+.topbar {
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+
+.brand {
+  gap: 16px;
+}
+
+.parish-logo.parish-emblem {
+  width: 76px;
+  height: 76px;
+  flex: 0 0 auto;
+  border: 3px solid #718338;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf1 0 52%, #f8e9ba 53%);
+  box-shadow: inset 0 0 0 4px #fff8df;
+  object-fit: contain;
+}
+
+.brand-copy p {
+  margin: 0;
+}
+
+.brand-name {
+  font-family: var(--font-heading);
+  font-size: clamp(18px, 2.4vw, 26px);
+  font-weight: 700;
+}
+
+.brand-motto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 2px !important;
+  color: #812331;
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-style: italic;
+}
+
+.brand-motto span {
+  width: 24px;
+  height: 1px;
+  background: #b48634;
+}
+
+.welcome-hero {
+  min-height: 310px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  margin: 8px -30px 14px;
+  padding: 38px 44px;
+  overflow: hidden;
+  background: linear-gradient(110deg, rgba(255, 247, 215, .72), rgba(255, 227, 155, .12) 65%, rgba(245, 239, 173, .35));
+  clip-path: ellipse(95% 94% at 48% 4%);
+}
+
+.welcome-copy {
+  position: relative;
+  z-index: 2;
+  padding-bottom: 20px;
+}
+
+.eyebrow,
+.welcome-intro {
+  margin: 0;
+  font-family: var(--font-heading);
+}
+
+.eyebrow {
+  font-size: clamp(23px, 3vw, 34px);
+  font-weight: 600;
+  font-style: italic;
+}
+
+.welcome-copy h1 {
+  margin: -2px 0 12px;
+  font-family: var(--font-heading);
+  font-size: clamp(39px, 5.5vw, 60px);
+  line-height: 1.08;
+}
+
+.welcome-intro {
+  font-size: 20px;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.welcome-intro strong {
+  font-style: italic;
+  font-size: 19px;
+}
+
+.ideal-badge {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  color: #812331;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-style: italic;
+}
+
+.ideal-badge span {
+  width: 25px;
+  height: 3px;
+  background: #d7a83d;
+}
+
+.ideal-badge::first-letter {
+  color: white;
+}
+
+.hero-artwork {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+.content-card {
+  overflow: hidden;
+  margin: 0 0 18px;
+  border: 1px solid rgba(255, 255, 255, .86);
+  border-radius: 23px;
+  background: rgba(255, 250, 231, .91);
+  box-shadow: 0 7px 17px rgba(145, 103, 37, .13);
+}
+
+.section-heading {
+  min-height: 58px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 18px;
+  background: linear-gradient(100deg, #eef0b0, #f8f2bf);
+}
+
+.heading-title {
+  min-width: 0;
+  gap: 12px;
+}
+
+.heading-title h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(18px, 2.4vw, 25px);
+  line-height: 1.2;
+}
+
+.heading-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(222, 226, 151, .7);
+}
+
+.see-all {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0 6px 6px;
+  border: 0;
+  background: transparent;
+  color: #405e32;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.announcement {
+  align-items: stretch;
+  gap: 18px;
+  padding: 12px 18px 15px;
+}
+
+.announcement-image {
+  min-height: 128px;
+  width: 31%;
+  flex: 0 0 31%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #5c321f, #ad7136 48%, #38231d);
+  color: #f7e4ac;
+}
+
+.announcement-image img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: center;
+}
+
+.announcement-copy {
+  flex: 1;
+  padding: 5px 0 0;
+}
+
+.announcement-copy h3,
+.event-details h3 {
+  margin: 0 0 7px;
+  font-family: var(--font-heading);
+  font-size: clamp(17px, 2.3vw, 23px);
+  line-height: 1.2;
+}
+
+.announcement-copy p {
+  margin: 0 0 10px;
+  color: #312d29;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.announcement-copy time {
+  gap: 7px;
+  color: #58733d;
+  font-size: 14px;
+}
+
+.event {
+  gap: 17px;
+  min-height: 130px;
+  padding: 13px 18px;
+}
+
+.event-date {
+  width: 78px;
+  flex: 0 0 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-right: 1px solid #d5a246;
+  line-height: 1.05;
+}
+
+.event-date span {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.event-date strong {
+  font-family: var(--font-heading);
+  font-size: 34px;
+}
+
+.event-date em {
+  margin-top: 2px;
+  border-radius: 12px;
+  background: #eaf0bd;
+  color: #425f31;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.event-details {
+  min-width: 0;
+  flex: 1;
+}
+
+.event-details h3 {
+  margin-bottom: 8px;
+}
+
+.event-details p {
+  gap: 7px;
+  margin: 4px 0;
+  color: #6a453b;
+  font-size: 14px;
+}
+
+.event-image {
+  width: 25%;
+  height: 87px;
+  flex: 0 0 25%;
+  display: flex;
+  align-items: end;
+  justify-content: space-evenly;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #b5d77b 0%, #609344 50%, #d2b778 51%, #78633d 100%);
+}
+
+.event-sun {
+  width: 42px;
+  height: 42px;
+  position: absolute;
+  top: 9px;
+  right: 12px;
+  border-radius: 50%;
+  background: rgba(255, 232, 150, .8);
+}
+
+.gathering-person {
+  width: 20px;
+  height: 38px;
+  z-index: 1;
+  position: relative;
+  border-radius: 9px 9px 2px 2px;
+  background: #573523;
+}
+
+.gathering-person::before {
+  content: '';
+  width: 15px;
+  height: 15px;
+  position: absolute;
+  top: -11px;
+  left: 2px;
+  border-radius: 50%;
+  background: #75452a;
+}
+
+.person-one { background: #b3482e; }
+.person-two { height: 46px; background: #e3b931; }
+.person-three { height: 40px; background: #ede8d2; }
+.person-four { height: 43px; background: #764e9b; }
+
+.service-links {
+  justify-content: space-around;
+  gap: 8px;
+  margin: 19px 0 24px;
+  padding: 16px 9px 13px;
+  border: 1px solid rgba(255, 255, 255, .86);
+  border-radius: 22px;
+  background: rgba(255, 250, 231, .84);
+  box-shadow: 0 6px 16px rgba(145, 103, 37, .1);
+}
+
+.service-links a {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.service-links a + a {
+  border-left: 1px solid #d7a744;
+}
+
+.service-links svg {
+  color: #692b29;
+}
+
+.service-links img {
+  width: 37px;
+  height: 37px;
+  object-fit: contain;
+}
+
+@media (min-width: 900px) {
+  .welcome-hero {
+    min-height: 350px;
+  }
+
+  .content-card {
+    margin-bottom: 22px;
+  }
+
+  .announcement-image {
+    min-height: 145px;
+  }
+
+  .event {
+    min-height: 142px;
+  }
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    padding: 14px 14px calc(110px + env(safe-area-inset-bottom));
+  }
+
+  .parish-logo.parish-emblem {
+    width: 58px;
+    height: 58px;
+  }
+
+  .brand {
+    gap: 9px;
+  }
+
+  .brand-name {
+    font-size: clamp(15px, 4vw, 20px);
+  }
+
+  .brand-motto {
+    gap: 7px;
+    font-size: 15px;
+  }
+
+  .brand-motto span {
+    width: 16px;
+  }
+
+  .welcome-hero {
+    min-height: 280px;
+    margin: 4px -14px 10px;
+    padding: 26px 20px;
+  }
+
+  .welcome-copy {
+    padding-bottom: 0;
+  }
+
+  .welcome-copy h1 {
+    font-size: clamp(35px, 9vw, 48px);
+  }
+
+  .eyebrow {
+    font-size: 24px;
+  }
+
+  .welcome-intro {
+    font-size: 17px;
+  }
+
+  .welcome-intro strong {
+    font-size: 16px;
+  }
+
+  .hero-artwork {
+    opacity: .96;
+  }
+
+  .hero-church {
+    width: 77%;
+    height: 42%;
+  }
+
+  .hero-saint {
+    width: 64%;
+    height: 104%;
+    right: -12%;
+  }
+
+  .section-heading {
+    min-height: 52px;
+    padding: 6px 10px;
+  }
+
+  .heading-title {
+    gap: 7px;
+  }
+
+  .heading-title h2 {
+    font-size: clamp(16px, 4.4vw, 20px);
+  }
+
+  .heading-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .see-all {
+    gap: 2px;
+    font-size: 13px;
+  }
+
+  .announcement {
+    gap: 11px;
+    padding: 10px;
+  }
+
+  .announcement-image {
+    width: 33%;
+    min-height: 115px;
+    flex-basis: 33%;
+    border-radius: 12px;
+  }
+
+  .announcement-copy {
+    padding-top: 2px;
+  }
+
+  .announcement-copy h3,
+  .event-details h3 {
+    font-size: 16px;
+  }
+
+  .announcement-copy p {
+    margin-bottom: 6px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .announcement-copy time {
+    font-size: 12px;
+  }
+
+  .event {
+    gap: 10px;
+    min-height: 112px;
+    padding: 11px 9px;
+  }
+
+  .event-date {
+    width: 53px;
+    flex-basis: 53px;
+  }
+
+  .event-date strong {
+    font-size: 29px;
+  }
+
+  .event-details h3 {
+    font-size: 15px;
+  }
+
+  .event-details p {
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .event-details p svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .event-image {
+    width: 23%;
+    height: 70px;
+    flex-basis: 23%;
+  }
+
+  .service-links {
+    gap: 0;
+    margin: 15px 0 18px;
+    padding: 13px 3px;
+  }
+
+  .service-links a {
+    font-size: 13px;
+  }
+
+  .service-links svg {
+    width: 31px;
+    height: 31px;
+  }
+
+  .service-links img {
+    width: 31px;
+    height: 31px;
+  }
+
+}
+
+@media (max-width: 370px) {
+  .brand-name {
+    font-size: 14px;
+  }
+
+  .announcement {
+    gap: 8px;
+  }
+
+  .announcement-image {
+    width: 30%;
+    flex-basis: 30%;
+  }
+
+  .event-image {
+    display: none;
+  }
+}

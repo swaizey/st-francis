@@ -1,0 +1,660 @@
+.office-page {
+  width: min(100%, 768px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 8px 16px calc(120px + env(safe-area-inset-bottom));
+  color: #54211f;
+  background:
+    radial-gradient(ellipse at 82% 12%, rgba(245, 240, 166, .5), transparent 34%),
+    linear-gradient(145deg, #fff4cb, #ffe9aa 58%, #fff1bd);
+  box-shadow: 0 0 45px rgba(107, 76, 33, .13);
+}
+
+.office-hero {
+  height: clamp(360px, 60vw, 465px);
+  position: relative;
+  margin: -8px -16px 0;
+  overflow: hidden;
+  background: url('../assets/bg-officehur.png') center 50% / cover no-repeat;
+}
+
+.office-header {
+  height: 76px;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 58px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 5%;
+}
+
+.office-header-link {
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 24px;
+  background: rgba(255, 248, 224, .9);
+  box-shadow: 0 4px 11px rgba(105, 78, 35, .13);
+  color: #562421;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.office-brand {
+  min-width: 0;
+  text-align: center;
+  color: #772331;
+  font-family: var(--font-heading);
+}
+
+.office-brand p {
+  margin: 0;
+  font-size: clamp(16px, 3.7vw, 27px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.office-brand span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 1px;
+  color: #426338;
+  font-size: clamp(14px, 3vw, 20px);
+  font-style: italic;
+}
+
+.office-brand span i {
+  width: min(10vw, 48px);
+  height: 1px;
+  background: #ad7b32;
+}
+
+.office-hero-copy {
+  position: absolute;
+  top: 40%;
+  left: 6%;
+  z-index: 1;
+  max-width: 78%;
+  padding: 14px 18px;
+  border: 1px solid rgba(255, 255, 255, .86);
+  border-radius: 20px;
+  background: rgba(255, 248, 226, .64);
+  box-shadow: 0 6px 22px rgba(74, 47, 28, .12);
+  backdrop-filter: blur(3px);
+}
+
+.office-hero-copy h1 {
+  margin: 0;
+  color: #702330;
+  font-family: var(--font-heading);
+  font-size: clamp(43px, 7vw, 68px);
+  font-weight: 700;
+  line-height: .96;
+}
+
+.office-hero-copy p {
+  margin: 16px 0 0;
+  color: #211b15;
+  font-family: var(--font-heading);
+  font-size: clamp(17px, 2.8vw, 24px);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.office-hours-card,
+.appointment-card,
+.available-times-card {
+  position: relative;
+  z-index: 1;
+  border: 1px solid rgba(255, 255, 255, .86);
+  border-radius: 25px;
+  background: rgba(255, 250, 231, .91);
+  box-shadow: 0 7px 17px rgba(145, 103, 37, .13);
+}
+
+.office-hours-card {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin: -9px 0 16px;
+  padding: 17px 18px;
+}
+
+.office-hours-icon {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #70272d;
+  color: #fff8df;
+}
+
+.office-hours-summary {
+  min-height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: 12px;
+  border-right: 1px solid #d5a246;
+}
+
+.office-hours-summary h2,
+.appointment-heading h2,
+.available-times-card h2 {
+  margin: 0;
+  color: #702330;
+  font-family: var(--font-heading);
+  font-size: clamp(19px, 3vw, 27px);
+  line-height: 1.15;
+}
+
+.office-hours-summary p {
+  margin: 7px 0 0;
+  color: #332822;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.office-hours-times {
+  display: grid;
+  gap: 7px;
+}
+
+.office-hours-row {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 9px;
+  border-radius: 24px;
+  background: rgba(235, 238, 178, .62);
+}
+
+.office-hours-row > span {
+  flex: 0 0 auto;
+  color: #9b6520;
+}
+
+.office-hours-row + .office-hours-row > span {
+  color: #8a2c31;
+}
+
+.office-hours-row p {
+  margin: 0;
+  color: #312722;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.office-hours-row strong {
+  font-size: 13px;
+}
+
+.appointment-card {
+  margin-bottom: 12px;
+  padding: 18px 20px 15px;
+}
+
+.appointment-heading {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.appointment-heading-icon {
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eef0b0;
+  color: #812c35;
+}
+
+.appointment-heading h2 {
+  font-size: clamp(24px, 4vw, 31px);
+}
+
+.appointment-heading p {
+  margin: 5px 0 0;
+  color: #2f2924;
+  font-size: 16px;
+  line-height: 1.38;
+}
+
+.appointment-form {
+  display: grid;
+  gap: 9px;
+}
+
+.appointment-field {
+  min-height: 49px;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid #e8deca;
+  border-radius: 15px;
+  background: rgba(255, 252, 245, .88);
+  box-shadow: inset 0 1px 2px rgba(107, 76, 33, .04);
+}
+
+.appointment-field:focus-within {
+  border-color: #9a5c43;
+  box-shadow: 0 0 0 3px rgba(154, 92, 67, .14);
+}
+
+.field-icon {
+  display: grid;
+  place-items: center;
+  border-right: 1px solid #e6d9c6;
+  color: #792831;
+}
+
+.appointment-field input,
+.appointment-field select,
+.appointment-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 14px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #382d29;
+  font: inherit;
+  font-size: 15px;
+}
+
+.appointment-field input::placeholder,
+.appointment-field textarea::placeholder {
+  color: #716b67;
+  opacity: 1;
+}
+
+.appointment-field input[type='date'],
+.appointment-field select:invalid {
+  color: #716b67;
+}
+
+.appointment-message-field {
+  min-height: 68px;
+}
+
+.appointment-field textarea {
+  resize: vertical;
+}
+
+.visually-hidden {
+  width: 1px;
+  height: 1px;
+  position: absolute;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.appointment-submit {
+  min-height: 51px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 17px;
+  background: #76232f;
+  color: #fff8e4;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color .18s ease, transform .18s ease;
+}
+
+.appointment-submit:hover {
+  background: #5e1b26;
+}
+
+.appointment-submit:active {
+  transform: translateY(1px);
+}
+
+.appointment-notice {
+  margin: 2px 4px 0;
+  color: #702330;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.available-times-card {
+  margin-bottom: 12px;
+  padding: 14px 18px;
+}
+
+.available-times-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: clamp(20px, 3.4vw, 27px);
+}
+
+.available-time-list {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.available-time-list button {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 6px;
+  border: 1px solid #e1e3a1;
+  border-radius: 24px;
+  background: #eef0b0;
+  color: #342d22;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.available-time-list button.selected {
+  border-color: #76232f;
+  background: #76232f;
+  color: #fff8e4;
+}
+
+.schedule-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 10px 0 0;
+  color: #5d5547;
+  font-size: 12px;
+  font-style: italic;
+  text-align: center;
+}
+
+.office-contact-card {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  margin: 0 12px;
+  padding: 14px 18px;
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 42px;
+  background: rgba(238, 240, 176, .7);
+  box-shadow: 0 5px 14px rgba(145, 103, 37, .1);
+}
+
+.office-contact {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #332822;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.office-contact svg {
+  flex: 0 0 auto;
+  color: #702330;
+}
+
+.office-contact strong {
+  color: #51231f;
+  font-family: var(--font-heading);
+  font-size: 15px;
+}
+
+.office-location {
+  min-height: 44px;
+  padding-left: 18px;
+  border-left: 1px solid #ad7b32;
+}
+
+@media (max-width: 600px) {
+  .office-page {
+    padding: 8px 10px calc(112px + env(safe-area-inset-bottom));
+  }
+
+  .office-hero {
+    height: 360px;
+    margin-right: -10px;
+    margin-left: -10px;
+    background-position: center 50%;
+  }
+
+  .office-header {
+    height: 68px;
+    grid-template-columns: 52px minmax(0, 1fr) 52px;
+    gap: 6px;
+    padding: 0 4%;
+  }
+
+  .office-header-link {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+
+  .office-brand p {
+    font-size: clamp(15px, 4vw, 20px);
+  }
+
+  .office-brand span {
+    font-size: 15px;
+  }
+
+  .office-brand span i {
+    width: 22px;
+  }
+
+  .office-hero-copy {
+    top: 39%;
+    left: 4%;
+    max-width: 84%;
+    padding: 12px 14px;
+  }
+
+  .office-hero-copy h1 {
+    font-size: clamp(39px, 10vw, 54px);
+  }
+
+  .office-hero-copy p {
+    margin-top: 11px;
+    font-size: clamp(16px, 4.2vw, 20px);
+  }
+
+  .office-hours-card {
+    grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 9px;
+    margin-top: -8px;
+    padding: 13px 10px;
+    border-radius: 21px;
+  }
+
+  .office-hours-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .office-hours-icon svg {
+    width: 29px;
+    height: 29px;
+  }
+
+  .office-hours-summary {
+    min-height: 84px;
+    padding-right: 8px;
+  }
+
+  .office-hours-summary h2 {
+    font-size: clamp(16px, 4.1vw, 20px);
+  }
+
+  .office-hours-summary p {
+    font-size: 11px;
+  }
+
+  .office-hours-times {
+    gap: 5px;
+  }
+
+  .office-hours-row {
+    min-height: 40px;
+    gap: 5px;
+    padding: 4px 5px;
+  }
+
+  .office-hours-row > span svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .office-hours-row p,
+  .office-hours-row strong {
+    font-size: 10px;
+  }
+
+  .appointment-card {
+    padding: 14px 12px 12px;
+    border-radius: 22px;
+  }
+
+  .appointment-heading {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .appointment-heading-icon {
+    width: 56px;
+    height: 56px;
+  }
+
+  .appointment-heading-icon svg {
+    width: 31px;
+    height: 31px;
+  }
+
+  .appointment-heading h2 {
+    font-size: 23px;
+  }
+
+  .appointment-heading p {
+    font-size: 13px;
+  }
+
+  .appointment-field {
+    min-height: 46px;
+    grid-template-columns: 46px minmax(0, 1fr);
+    border-radius: 13px;
+  }
+
+  .appointment-field input,
+  .appointment-field select,
+  .appointment-field textarea {
+    padding: 10px 11px;
+    font-size: 14px;
+  }
+
+  .appointment-message-field {
+    min-height: 62px;
+  }
+
+  .appointment-submit {
+    min-height: 48px;
+    font-size: 15px;
+  }
+
+  .available-times-card {
+    padding: 12px 10px;
+    border-radius: 21px;
+  }
+
+  .available-times-card h2 {
+    gap: 7px;
+    font-size: clamp(18px, 4.7vw, 23px);
+  }
+
+  .available-times-card h2 svg {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+  }
+
+  .available-time-list {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .available-time-list button {
+    flex: 1 1 27%;
+    padding: 9px 4px;
+    font-size: 11px;
+  }
+
+  .schedule-note {
+    align-items: flex-start;
+    font-size: 10px;
+  }
+
+  .office-contact-card {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 9px;
+    margin: 0 2px;
+    padding: 11px 12px;
+  }
+
+  .office-contact {
+    gap: 7px;
+    font-size: 10px;
+  }
+
+  .office-contact svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .office-contact strong {
+    font-size: 12px;
+  }
+
+  .office-location {
+    padding-left: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .office-hours-card {
+    grid-template-columns: 39px minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 6px;
+    padding-right: 7px;
+    padding-left: 7px;
+  }
+
+  .office-hours-icon {
+    width: 37px;
+    height: 37px;
+  }
+
+  .office-hours-summary h2 {
+    font-size: 15px;
+  }
+
+  .office-hours-row p,
+  .office-hours-row strong {
+    font-size: 9px;
+  }
+
+  .office-contact {
+    font-size: 9px;
+  }
+}

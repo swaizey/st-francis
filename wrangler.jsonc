@@ -1,0 +1,10 @@
+{
+  "$schema": "../server/node_modules/wrangler/config-schema.json",
+  "name": "st-francis",
+  "account_id": "acce3ff769dcaaa353fd4c0f51da8a04",
+  "compatibility_date": "2026-12-12",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
