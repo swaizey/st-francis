@@ -658,3 +658,33 @@
     font-size: 9px;
   }
 }
+
+/* Shared forest green parish styling */
+.office-page { padding-bottom:32px; color:#17291c; background:linear-gradient(180deg,#f7f0dc,#fffaf0 52%,#f4efdf); box-shadow:none; }
+.office-hero { border-radius:0 0 24px 24px; background-image:linear-gradient(180deg,rgba(0,44,20,.25),rgba(0,37,17,.48)),url('../assets/bg-officehur.png'); }
+.office-header-link { border-color:rgba(255,255,255,.7); background:rgba(0,62,26,.82); color:#fffaf0; box-shadow:none; }
+.office-brand { color:#fffaf0; text-shadow:0 1px 6px rgba(0,0,0,.35); }
+.office-brand span { color:#f0d58e; }
+.office-brand span i { background:#e2c16c; }
+.office-hero-copy { border-color:rgba(255,255,255,.4); background:rgba(0,54,23,.78); box-shadow:0 8px 22px rgba(0,32,13,.2); }
+.office-hero-copy h1 { color:#fffaf0; }
+.office-hero-copy p { color:#f5e6c0; }
+.office-hours-card,.appointment-card,.available-times-card { border-color:#e8dfca; background:rgba(255,255,255,.78); box-shadow:0 6px 18px rgba(35,57,34,.08); }
+.office-hours-icon { background:#075321; color:#fffaf0; }
+.office-hours-summary { border-right-color:#d5c796; }
+.office-hours-summary h2,.appointment-heading h2,.available-times-card h2 { color:#073d1c; }
+.office-hours-row { background:#edf3e9; }
+.office-hours-row > span,.office-hours-row + .office-hours-row > span { color:#176135; }
+.appointment-heading-icon { background:#edf3e9; color:#075321; }
+.appointment-field { border-color:#ded8c9; background:rgba(255,255,255,.8); box-shadow:none; }
+.appointment-field:focus-within { border-color:#176135; box-shadow:0 0 0 3px rgba(23,97,53,.12); }
+.field-icon { border-right-color:#e2ddcf; color:#075321; }
+.appointment-submit { background:linear-gradient(100deg,#075321,#003d18); }
+.appointment-submit:hover { background:#176135; }
+.appointment-notice { color:#8b3030; }
+.available-time-list button { border-color:#cbd9c6; background:#edf3e9; color:#18321e; }
+.available-time-list button.selected { border-color:#075321; background:#075321; color:#fffaf0; }
+.schedule-note { color:#5e655a; }
+.office-contact-card { border-color:#dfe7d8; background:#edf3e9; box-shadow:0 5px 14px rgba(35,57,34,.07); }
+.office-contact svg,.office-contact strong { color:#075321; }
+.office-location { border-left-color:#c9d7c1; }

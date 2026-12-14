@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Nav from '../components/Nav.jsx'
+import SiteHeader from '../components/SiteHeader.jsx'
+import Footer from '../components/Footer.jsx'
 import { clearSession } from '../auth.js'
 import './Profile.css'
 
@@ -37,7 +38,9 @@ const Profile = () => {
   const [notice, setNotice] = useState('')
 
   return (
-    <main className="profile-page">
+    <div className="app-shell profile-shell">
+      <SiteHeader />
+      <main className="profile-page">
       <section className="profile-hero" aria-label="Parish landscape" />
 
       <header className="profile-identity">
@@ -88,8 +91,9 @@ const Profile = () => {
         {notice && <p className="profile-notice" role="status">{notice}</p>}
       </div>
 
-      <Nav />
-    </main>
+      </main>
+      <Footer />
+    </div>
   )
 }
 

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import missalImage from '../assets/missal.png'
-import rosaryImage from '../assets/pof.png'
+import missalImage from '../assets/gallery1.png'
+import rosaryImage from '../assets/gallery2.png'
 import choirImage from '../assets/Festive Choir Singing in Church.png'
-import bishopImage from '../assets/bishop.png'
+import bishopImage from '../assets/gallery1.png'
 import './Activity.css'
 
 const activities = [

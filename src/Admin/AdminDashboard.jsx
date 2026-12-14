@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { clearSession, getSession } from '../auth.js'
-import churchImage from '../assets/church.png'
+import churchImage from '../assets/homehero.png'
 import './AdminDashboard.css'
 import Users from './Users.jsx'
 import Societies from './Societies.jsx'

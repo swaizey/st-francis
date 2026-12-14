@@ -1,8 +1,8 @@
 :root {
   --font-heading: 'Playfair Display', Georgia, serif;
   --font-body: 'Lora', Georgia, serif;
-  --scrollbar-thumb: #941b2b;
-  --scrollbar-track: #fff1bd;
+  --scrollbar-thumb: #075321;
+  --scrollbar-track: #edf3e9;
   font-family: var(--font-body);
   color: #51231f;
   background: #fff1bd;
@@ -42,16 +42,14 @@ body {
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: #741725;
+  background: #003d18;
 }
 
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(ellipse at 82% 10%, rgba(243, 244, 179, .75), transparent 35%),
-    linear-gradient(135deg, #fff4ca 0%, #ffe6a0 60%, #fff0bf 100%);
+  background: #fffdf4;
 }
 
 button,

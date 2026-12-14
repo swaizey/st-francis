@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ParishLogo from '../components/ParishLogo.jsx'
-import { apiRequest } from '../api.js'
+import { apiRequest, apiUpload } from '../api.js'
 import './ParishionerRegistration.css'
 
 const statesOfOrigin = [
@@ -54,25 +54,48 @@ const FormIcon = ({ name }) => {
 
 const ParishionerRegistration = () => {
   const [registrationType, setRegistrationType] = useState('single')
+  const [familyMembers, setFamilyMembers] = useState([])
+  const [profileImage, setProfileImage] = useState(null)
+  const [profilePreview, setProfilePreview] = useState('')
+  const [sacramentCertificates, setSacramentCertificates] = useState({})
+  const [selectedSacraments, setSelectedSacraments] = useState([])
   const [notice, setNotice] = useState('')
   const [noticeType, setNoticeType] = useState('info')
   const [submitting, setSubmitting] = useState(false)
 
+  useEffect(() => {
+    if (!profileImage) {
+      setProfilePreview('')
+      return undefined
+    }
+    const previewUrl = URL.createObjectURL(profileImage)
+    setProfilePreview(previewUrl)
+    return () => URL.revokeObjectURL(previewUrl)
+  }, [profileImage])
+
   const handleSubmit = async (event) => {
     event.preventDefault()
     setNotice('')
+    if (registrationType === 'family' && familyMembers.length === 0) {
+      setNoticeType('error')
+      setNotice('Add at least one family member to continue.')
+      return
+    }
     setSubmitting(true)
 
     const form = event.currentTarget
     const formData = new FormData(form)
-    const familyMembers = registrationType === 'family'
-      ? String(formData.get('familyMembers') || '')
-        .split(/\r?\n/)
-        .map((name) => name.trim())
-        .filter(Boolean)
-      : []
 
     try {
+      const profileMedia = profileImage
+        ? await apiUpload('/api/v1/parishioners/upload', profileImage, 'Parishioner Profile')
+        : null
+      const certificates = await Promise.all(
+        selectedSacraments.filter((sacrament) => sacramentCertificates[sacrament]).map(async (sacrament) => ({
+          sacrament,
+          mediaId: (await apiUpload('/api/v1/parishioners/upload', sacramentCertificates[sacrament], 'Sacrament Certificate')).id,
+        })),
+      )
       await apiRequest('/api/v1/parishioners/register', {
         method: 'POST',
         body: {
@@ -80,13 +103,20 @@ const ParishionerRegistration = () => {
           familyName: formData.get('familyName'),
           houseAddress: formData.get('houseAddress'),
           stateOfOrigin: formData.get('stateOfOrigin'),
-          familyMembers,
-          sacramentsReceived: formData.getAll('sacramentsReceived'),
+          localGovernmentArea: formData.get('localGovernmentArea'),
+          familyMembers: registrationType === 'family' ? familyMembers : [],
+          sacramentsReceived: selectedSacraments,
+          profileImageId: profileMedia?.id,
+          sacramentCertificates: certificates,
           zone: formData.get('zone'),
         },
       })
       form.reset()
       setRegistrationType('single')
+      setFamilyMembers([])
+      setProfileImage(null)
+      setSacramentCertificates({})
+      setSelectedSacraments([])
       setNoticeType('success')
       setNotice('Parishioner registration submitted. This does not create a sign-in account.')
     } catch (error) {
@@ -99,8 +129,18 @@ const ParishionerRegistration = () => {
 
   return (
     <main className="parishioner-page">
-      <header className="page-app-logo-header"><ParishLogo /></header>
-      <section className="parishioner-hero" aria-label="Parish landscape" />
+      <header className="parishioner-appbar">
+        <Link to="/" aria-label="Back to home">←</Link>
+        <span>Parishioner Register</span>
+        <Link to="/" aria-label="Home"><FormIcon name="home" /></Link>
+      </header>
+      <section className="parishioner-hero" aria-label="Welcome to St. Francis Parish">
+        <div className="parishioner-hero-copy">
+          <span>ST. FRANCIS CATHOLIC CHURCH</span>
+          <h1>Growing Together in Faith</h1>
+          <p>Join our parish family and help us keep your household connected.</p>
+        </div>
+      </section>
 
       <header className="parishioner-heading">
         <h1>Register as a Parishioner</h1>
@@ -113,6 +153,14 @@ const ParishionerRegistration = () => {
       <form className="parishioner-form" onSubmit={handleSubmit}>
         <fieldset className="parishioner-section">
           <legend><span className="parishioner-section-icon"><FormIcon name="person" /></span><span>Personal Information</span></legend>
+
+          <label className="profile-photo-picker" aria-label={profileImage ? 'Change profile photo' : 'Upload profile photo'}>
+            {profilePreview
+              ? <img className="parishioner-profile-preview" src={profilePreview} alt="Selected profile" />
+              : <span className="profile-photo-placeholder" aria-hidden="true"><FormIcon name="person" /><i>＋</i></span>}
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setProfileImage(event.target.files?.[0] || null)} />
+            <span className="profile-photo-hint">{profileImage ? 'Change photo' : 'Add profile photo'}</span>
+          </label>
 
           <label className="parishioner-field">
             <span className="parishioner-field-icon"><FormIcon name="person" /></span>
@@ -134,6 +182,12 @@ const ParishionerRegistration = () => {
               {statesOfOrigin.map((state) => <option key={state} value={state}>{state}</option>)}
             </select>
             <span className="parishioner-select-chevron"><FormIcon name="chevron" /></span>
+          </label>
+
+          <label className="parishioner-field">
+            <span className="parishioner-field-icon"><FormIcon name="location" /></span>
+            <span className="visually-hidden">Local Government Area</span>
+            <input name="localGovernmentArea" type="text" placeholder="Local Government Area" required />
           </label>
 
         </fieldset>
@@ -173,31 +227,54 @@ const ParishionerRegistration = () => {
           </div>
 
           {registrationType === 'family' && (
-            <label className="parishioner-field parishioner-textarea-field">
-              <span className="parishioner-field-icon"><FormIcon name="family" /></span>
-              <span className="visually-hidden">Family members, one name per line</span>
-              <textarea name="familyMembers" rows="3" placeholder="Family members, one name per line" required />
-            </label>
+            <div className="family-members-list">
+              {familyMembers.map((member, index) => (
+                <div className="family-member-row" key={member.id}>
+                  <label className="parishioner-field">
+                    <span className="parishioner-field-icon"><FormIcon name="person" /></span>
+                    <span className="visually-hidden">Family member {index + 1} name</span>
+                    <input value={member.name} onChange={(event) => setFamilyMembers((current) => current.map((item) => item.id === member.id ? { ...item, name: event.target.value } : item))} placeholder={`Family member ${index + 1} name`} required />
+                  </label>
+                  <label className="parishioner-field family-gender-field">
+                    <span className="visually-hidden">Family member {index + 1} gender</span>
+                    <select value={member.gender} onChange={(event) => setFamilyMembers((current) => current.map((item) => item.id === member.id ? { ...item, gender: event.target.value } : item))} required>
+                      <option value="" disabled>Gender</option>
+                      <option>Female</option><option>Male</option><option>Prefer not to say</option>
+                    </select>
+                    <span className="parishioner-select-chevron"><FormIcon name="chevron" /></span>
+                  </label>
+                  <label className="parishioner-field family-role-field">
+                    <span className="visually-hidden">Family member {index + 1} role</span>
+                    <select value={member.role} onChange={(event) => setFamilyMembers((current) => current.map((item) => item.id === member.id ? { ...item, role: event.target.value } : item))} required>
+                      <option value="" disabled>Family role</option>
+                      <option>Wife</option><option>Husband</option><option>Child</option><option>Other</option>
+                    </select>
+                    <span className="parishioner-select-chevron"><FormIcon name="chevron" /></span>
+                  </label>
+                  <button className="remove-family-member" type="button" aria-label={`Remove family member ${index + 1}`} onClick={() => setFamilyMembers((current) => current.filter((item) => item.id !== member.id))}>×</button>
+                </div>
+              ))}
+              <button className="add-family-member" type="button" disabled={familyMembers.length >= 30} onClick={() => setFamilyMembers((current) => [...current, { id: crypto.randomUUID(), name: '', gender: '', role: '' }])}>＋ Add family member</button>
+            </div>
           )}
         </fieldset>
 
         <fieldset className="parishioner-section compact-section">
           <legend><span className="parishioner-section-icon"><FormIcon name="sacrament" /></span><span>Sacraments Received</span></legend>
-          <details className="parishioner-field sacrament-picker">
-            <summary>
-              <span className="parishioner-field-icon"><FormIcon name="cross" /></span>
-              <span>Select Sacraments</span>
-              <span className="parishioner-select-chevron"><FormIcon name="chevron" /></span>
-            </summary>
-            <div className="sacrament-options">
-              {sacraments.map((sacrament) => (
-                <label key={sacrament}>
-                  <input type="checkbox" name="sacramentsReceived" value={sacrament} />
-                  <span>{sacrament}</span>
-                </label>
-              ))}
-            </div>
-          </details>
+          <div className="sacrament-options">
+            {sacraments.map((sacrament) => {
+              const selected = selectedSacraments.includes(sacrament)
+              return (
+                <div className={`sacrament-option ${selected ? 'selected' : ''}`} key={sacrament}>
+                  <label>
+                    <input type="checkbox" checked={selected} onChange={() => setSelectedSacraments((current) => selected ? current.filter((item) => item !== sacrament) : [...current, sacrament])} />
+                    <span>{sacrament}</span>
+                  </label>
+                  {selected && <label className="certificate-upload"><span>{sacramentCertificates[sacrament]?.name || 'Add certificate (optional)'}</span><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(event) => setSacramentCertificates((current) => ({ ...current, [sacrament]: event.target.files?.[0] || null }))} /><strong>Upload</strong></label>}
+                </div>
+              )
+            })}
+          </div>
         </fieldset>
 
         <fieldset className="parishioner-section compact-section">

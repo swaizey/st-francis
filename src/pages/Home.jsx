@@ -1,158 +1,66 @@
 import { Link } from 'react-router-dom'
-import { useEffect, useState } from 'react'
-import missalImage from '../assets/missal.png'
-import heroImage from '../assets/saint-francis-hero.png'
-import prayerImage from '../assets/pof.png'
-import priestImage from '../assets/priest.png'
-import Nav from '../components/Nav.jsx'
-import ParishLogo from '../components/ParishLogo.jsx'
-
-const Icon = ({ name, size = 24, className = '' }) => {
-  const paths = {
-    megaphone: <><path d="m3 11 18-5v12L3 13v-2Z" /><path d="m7 14 2 6h4l-2-5M21 10v4" /></>,
-    calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h3M14 14h3M14 17h3" /></>,
-    arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
-    clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
-    pin: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
-    church: <><path d="M3 21h18M5 21V10l7-5 7 5v11M12 2v7M9 5h6M9 21v-6a3 3 0 0 1 6 0v6" /><path d="M2 12h3M19 12h3" /></>,
-    heart: <><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" /></>,
-    home: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1Z" /></>,
-    people: <><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M3 20v-1a6 6 0 0 1 12 0v1ZM16 14a5 5 0 0 1 5 5v1h-4" /></>,
-    book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z" /><path d="M4 16a2.5 2.5 0 0 1 2.5-2.5H20M8 7h7M8 10h7" /></>,
-  }
-
-  return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {paths[name]}
-    </svg>
-  )
-}
-
-const ParishEmblem = () => <ParishLogo className="parish-emblem" />
-
-const HeroArtwork = () => (
-  <img
-    className="hero-artwork"
-    src={heroImage}
-    alt="Saint Francis praying in a serene church landscape"
-  />
-)
-
-const AnnouncementImage = () => (
-  <div className="announcement-image" aria-hidden="true">
-    <img src={missalImage} alt="" />
-  </div>
-)
-
-const EventImage = () => (
-  <div className="event-image" role="img" aria-label="Parishioners gathering together">
-    <span className="event-sun" />
-    <span className="gathering-person person-one" />
-    <span className="gathering-person person-two" />
-    <span className="gathering-person person-three" />
-    <span className="gathering-person person-four" />
-  </div>
-)
-
-const getGreeting = () => {
-  const hour = new Date().getHours()
-
-  if (hour < 12) return 'Good Morning,'
-  if (hour < 18) return 'Good Afternoon,'
-  return 'Good Evening,'
-}
+import heroImage from '../assets/homehero.png'
+import mobileHeroImage from '../assets/homeheromobile.png'
+import galleryImage from '../assets/gallery1.png'
+import massScheduleIcon from '../assets/massschedue.png'
+import sacramentIcon from '../assets/sacrament.png'
+import parishLifeIcon from '../assets/parishlife.png'
+import SiteHeader from '../components/SiteHeader.jsx'
+import Footer from '../components/Footer.jsx'
+import './Home.css'
 
 const Home = () => {
-  const [greeting, setGreeting] = useState(getGreeting)
-
-  useEffect(() => {
-    const intervalId = window.setInterval(() => {
-      setGreeting(getGreeting())
-    }, 60_000)
-
-    return () => window.clearInterval(intervalId)
-  }, [])
-
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <div className="brand">
-          <ParishEmblem />
-          <div className="brand-copy">
-            <p className="brand-name">St Francis of Asisi Parish</p>
-            <p className="brand-motto"><span />Ideal Parish<span /></p>
-          </div>
-        </div>
-      </header>
+      <SiteHeader activePage="home" />
 
       <main>
-        <section className="welcome-hero">
-          <div className="welcome-copy">
-            <p className="eyebrow">{greeting}</p>
-            <h1>Parishioner!</h1>
-            <p className="welcome-intro">Welcome to<br /><strong>St Francis of Asisi Parish</strong></p>
-            <div className="ideal-badge"><span />Ideal Parish<span /></div>
+        <section
+          className="welcome-hero"
+          style={{
+            '--hero-image': `url(${heroImage})`,
+            '--mobile-hero-image': `url(${mobileHeroImage})`,
+          }}
+        >
+          <div className="hero-copy">
+            <p>WELCOME TO</p>
+            <h1>St. Francis<br />Catholic Church</h1>
+            <blockquote>“Make me a channel of your peace.”</blockquote>
+            <cite>— St. Francis of Assisi</cite>
+            <Link className="gold-button" to="/societies">Join Our Parish <b>→</b></Link>
           </div>
-          <HeroArtwork />
-        </section>
-        <nav className="service-links" aria-label="Parish services">
-          <Link to="/activities"><Icon name="church" size={37} /><span>Parish<br />Activity</span></Link>
-          <a href="#prayer"><img src={prayerImage} alt="" /><span>Prayer<br />Request</span></a>
-          <Link to="/office-hours"><img src={priestImage} alt="" /><span>Office of<br />the Priest</span></Link>
-          <Link to="/parishioner-registration"><Icon name="people" size={37} /><span>Parishioner<br />Register</span></Link>
-          <a href="#give"><Icon name="heart" size={37} /><span>Give<br />Online</span></a>
-        </nav>
-        <section className="content-card announcements-card" aria-labelledby="announcements-title">
-          <div className="section-heading">
-            <div className="heading-title">
-              <span className="heading-icon"><Icon name="megaphone" size={22} /></span>
-              <h2 id="announcements-title">Latest Announcements</h2>
-            </div>
-            <Link className="see-all" to="/announcements">See All <Icon name="arrow" size={17} /></Link>
-          </div>
-          <article className="announcement">
-            <AnnouncementImage />
-            <div className="announcement-copy">
-              <h3>Sunday Mass Schedule Update</h3>
-              <p>Dear Parishioners, the Sunday Mass schedule remains 7:00 AM, 9:00 AM and 11:00 AM.</p>
-              <time dateTime="2026-12-07"><Icon name="calendar" size={16} />Dec 7, 2026</time>
-            </div>
-          </article>
         </section>
 
-        <section className="content-card events-card" aria-labelledby="events-title">
-          <div className="section-heading">
-            <div className="heading-title">
-              <span className="heading-icon"><Icon name="calendar" size={22} /></span>
-              <h2 id="events-title">Upcoming Events</h2>
-            </div>
-            <Link className="see-all" to="/gallery">See All <Icon name="arrow" size={17} /></Link>
-          </div>
-          <article className="event">
-            <div className="event-date"><span>DEC</span><strong>14</strong><em>Sun</em></div>
-            <div className="event-details">
-              <h3>Parish Monthly Fellowship</h3>
-              <p><Icon name="clock" size={16} />After 9:00 AM Mass</p>
-              <p><Icon name="pin" size={16} />Parish Hall</p>
-            </div>
-            <EventImage />
-          </article>
+        <section className="quick-links" aria-label="Parish quick links">
+          <Link to="/mass-services"><img className="quick-icon" src={massScheduleIcon} alt="" /><h2>Mass Schedule</h2><p>Join us for the celebration of the Holy Mass.</p><b>View Schedule →</b></Link>
+          <Link to="/mass-services"><img className="quick-icon" src={sacramentIcon} alt="" /><h2>Sacraments</h2><p>Receive God’s grace through the sacraments.</p><b>Learn More →</b></Link>
+          <Link to="/parish-life"><img className="quick-icon" src={parishLifeIcon} alt="" /><h2>Parish Life</h2><p>Grow in faith together with our community.</p><b>Get Involved →</b></Link>
+          <Link to="/parishioner-registration"><span className="quick-icon">♥</span><h2>Make a Donation</h2><p>Support our mission and works of charity.</p><b>Donate Now →</b></Link>
         </section>
 
+        <section className="about-section">
+          <img src={galleryImage} alt="St. Francis parish community" />
+          <div className="about-copy">
+            <p className="section-kicker">ABOUT OUR PARISH</p>
+            <h2>St. Francis Catholic Church</h2>
+            <p>A welcoming family of faith, inspired by the life of St. Francis of Assisi, committed to prayer, service and the Gospel. Our parish is a place where everyone is loved, supported and called to grow in Christ.</p>
+            <Link className="green-button" to="/about">Our Mission →</Link>
+          </div>
+        </section>
+
+        <section className="events-section" aria-labelledby="events-title">
+          <h2 id="events-title">UPCOMING EVENTS</h2>
+          <div className="event-list">
+            <article><time><span>DEC</span><strong>25</strong></time><div><h3>Christmas Mass</h3><p>9:00 AM – 12:00 PM</p></div></article>
+            <article><time><span>DEC</span><strong>28</strong></time><div><h3>Parish Retreat</h3><p>9:00 AM – 4:00 PM</p></div></article>
+            <article><time><span>JAN</span><strong>01</strong></time><div><h3>Solemnity of Mary</h3><p>7:00 AM – 10:00 AM</p></div></article>
+            <article><time><span>JAN</span><strong>06</strong></time><div><h3>Epiphany Mass</h3><p>9:00 AM – 12:00 PM</p></div></article>
+          </div>
+          <Link className="events-button" to="/news-events">View All Events →</Link>
+        </section>
       </main>
 
-      <Nav />
+      <Footer />
     </div>
   )
 }

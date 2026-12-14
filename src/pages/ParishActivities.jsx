@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import heroImage from '../assets/homehero.png'
+import SiteHeader from '../components/SiteHeader.jsx'
+import Footer from '../components/Footer.jsx'
 import ParishLogo from '../components/ParishLogo.jsx'
 import './ParishActivities.css'
 
@@ -150,7 +153,9 @@ const ParishActivities = () => {
   ))
 
   return (
-    <main className="activities-page">
+    <div className="app-shell activities-shell">
+      <SiteHeader />
+      <main className="activities-page">
       <header className="activities-header">
         <Link className="activity-back" to="/" aria-label="Back to home"><span /></Link>
         <div className="activities-title">
@@ -166,8 +171,8 @@ const ParishActivities = () => {
         </button>
       </header>
 
-      <section className="activities-hero" aria-label="Together in faith">
-        <p>Together in Faith,<br />Growing in Christ</p>
+      <section className="activities-hero" aria-label="Parish activities" style={{ '--activities-hero-image': `url(${heroImage})` }}>
+        <div className="activities-hero-copy"><h1>Parish Activities</h1><p>Together in Faith,<br />Growing in Christ</p></div>
       </section>
 
       <div className="category-tabs" role="tablist" aria-label="Activity categories">
@@ -218,7 +223,9 @@ const ParishActivities = () => {
 
       <footer className="activities-footer"><span />One Parish • One Family • One Mission<span /></footer>
       <div className="home-indicator" aria-hidden="true" />
-    </main>
+      </main>
+      <Footer />
+    </div>
   )
 }
 

@@ -3,6 +3,11 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home.jsx'
 import ParishActivities from './pages/ParishActivities.jsx'
 import ParishOfficeHours from './pages/ParishOfficeHours.jsx'
+import MassServices from './pages/MassServices.jsx'
+import ParishLife from './pages/ParishLife.jsx'
+import NewsEvents from './pages/NewsEvents.jsx'
+import AboutUs from './pages/AboutUs.jsx'
+import ContactUs from './pages/ContactUs.jsx'
 import Announcement from './pages/Announcement.jsx'
 import Gallery from './pages/Gallery.jsx'
 import Societies from './pages/Societies.jsx'
@@ -31,6 +36,11 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/activities" element={<ParishActivities />} />
       <Route path="/office-hours" element={<ParishOfficeHours />} />
+      <Route path="/mass-services" element={<MassServices />} />
+      <Route path="/parish-life" element={<ParishLife />} />
+      <Route path="/news-events" element={<NewsEvents />} />
+      <Route path="/about" element={<AboutUs />} />
+      <Route path="/contact" element={<ContactUs />} />
       <Route path="/announcements" element={<Announcement />} />
       <Route path="/gallery" element={<Gallery />} />
       <Route path="/societies" element={<Societies />} />

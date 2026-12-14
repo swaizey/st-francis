@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import ParishLogo from '../components/ParishLogo.jsx'
-import Nav from '../components/Nav.jsx'
+import SiteHeader from '../components/SiteHeader.jsx'
+import Footer from '../components/Footer.jsx'
 import './ParishOfficeHours.css'
 
 const appointmentTimes = ['8:30 AM', '9:30 AM', '10:30 AM', '11:30 AM', '4:00 PM', '5:00 PM']
@@ -51,17 +50,9 @@ const ParishOfficeHours = () => {
 
   return (
     <>
+      <SiteHeader activePage="office-hours" />
       <main className="office-page">
-        <header className="page-app-logo-header"><ParishLogo /></header>
         <section className="office-hero">
-          <header className="office-header">
-            <Link className="office-header-link" to="/">Back</Link>
-            <div className="office-brand">
-              <p>St Francis of Asisi Parish</p>
-              <span><i />Ideal Parish<i /></span>
-            </div>
-            <Link className="office-header-link" to="/">Home</Link>
-          </header>
           <div className="office-hero-copy">
             <h1>Office of<br />the Priest</h1>
             <p>“Confession, Guidance,<br />and Spiritual Support”</p>
@@ -170,7 +161,7 @@ const ParishOfficeHours = () => {
           </div>
         </section>
       </main>
-      <Nav />
+      <Footer />
     </>
   )
 }

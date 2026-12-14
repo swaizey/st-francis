@@ -411,3 +411,34 @@
     padding: 0 16px;
   }
 }
+
+/* Forest green and ivory account creation theme */
+.registration-page { width: min(100%,560px); min-height: 100svh; color:#13291b; background:linear-gradient(180deg,#f8f0d9,#fffaf0 48%,#f7efd9); box-shadow:0 12px 50px rgba(40,49,28,.16); }
+.registration-hero { height:285px; background-image:url('../assets/homehero.png'); background-position:center 43%; }
+.registration-hero::after { border-top:5px solid #d7ad43; background:#fffaf0; box-shadow:none; }
+.registration-content { width:100%; margin-top:-34px; padding:0 34px; }
+.registration-brand-logo { width:58px; height:62px; }
+.registration-parish h1,.registration-welcome h2 { color:#073d1c; }
+.registration-parish p { color:#a87516; }
+.registration-welcome { margin:20px 0 22px; }
+.registration-welcome p { color:#292b28; font-style:normal; }
+.registration-signin { color:#292b28; }
+.registration-signin a { color:#06431f; }
+.registration-form { gap:10px; }
+.registration-field { min-height:54px; gap:15px; padding:0 16px; border-color:#ded2bb; border-radius:15px; background:rgba(255,255,255,.56); box-shadow:none; color:#06431f; }
+.registration-field:focus-within { border-color:#176135; box-shadow:0 0 0 3px rgba(23,97,53,.12); }
+.registration-field input { font-size:16px; }
+.registration-submit { min-height:55px; border-radius:30px; background:linear-gradient(100deg,#00551f,#003d18); box-shadow:none; font-size:22px; }
+.registration-submit:hover { background:#075c28; }
+.registration-divider { margin:13px 2px; color:#21231f; font-style:normal; font-weight:400; }
+.registration-divider span { background:#b6a77e; }
+.registration-google-button { min-height:49px; display:flex; justify-content:center; gap:8px; border:1px solid #68876b; border-radius:28px; background:rgba(255,255,255,.48); color:#17241a; font-size:16px; }
+.registration-google-button.google-signin-host { padding:6px; }
+.registration-google-mark { height:auto; border:0; font-size:30px; }
+.registration-leaves i { background:linear-gradient(145deg,#f3dfae,#cfac53); }
+@media(max-width:600px) {
+ .registration-hero { height:250px; }
+ .registration-content { margin-top:-28px; padding-right:24px; padding-left:24px; }
+ .registration-field { min-height:51px; }
+ .registration-submit { min-height:53px; }
+}

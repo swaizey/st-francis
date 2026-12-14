@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
-import Nav from '../components/Nav.jsx'
-import ParishLogo from '../components/ParishLogo.jsx'
+import SiteHeader from '../components/SiteHeader.jsx'
+import Footer from '../components/Footer.jsx'
 import { getContentById } from '../parishContent.js'
 import './ContentDetail.css'
 
@@ -14,10 +14,12 @@ const ContentDetail = ({ type }) => {
   const { id } = useParams()
   const pageType = pageTypes[type]
   const item = getContentById(type, id)
+  const activePage = type === 'gallery' ? 'gallery' : type === 'announcement' ? 'news' : ''
 
   if (!item) {
     return (
-      <>
+      <div className="app-shell content-detail-shell">
+        <SiteHeader activePage={activePage} />
         <main className="content-detail-page">
           <section className="content-detail-message">
             <ParishLogo className="content-detail-error-logo" />
@@ -27,8 +29,8 @@ const ContentDetail = ({ type }) => {
             <Link to={pageType.path}>Back to {pageType.collection}</Link>
           </section>
         </main>
-        <Nav />
-      </>
+        <Footer />
+      </div>
     )
   }
 
@@ -38,19 +40,9 @@ const ContentDetail = ({ type }) => {
     : null)
 
   return (
-    <>
+    <div className="app-shell content-detail-shell">
+      <SiteHeader activePage={activePage} />
       <main className="content-detail-page">
-        <header className="content-detail-header">
-          <Link to={pageType.path}>Back to {pageType.collection}</Link>
-          <div className="content-detail-brand">
-            <ParishLogo className="content-detail-logo" />
-            <div className="content-detail-brand-copy">
-              <p>St Francis of Asisi Parish</p>
-              <span>Ideal Parish</span>
-            </div>
-          </div>
-        </header>
-
         <article className="content-detail-card">
           <div className="content-detail-image">
             <img src={item.image} alt={title} />
@@ -86,8 +78,8 @@ const ContentDetail = ({ type }) => {
           </div>
         </article>
       </main>
-      <Nav />
-    </>
+      <Footer />
+    </div>
   )
 }
 

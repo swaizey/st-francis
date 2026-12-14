@@ -1,0 +1,302 @@
+.about-page {
+  --about-green: #07552c;
+  --about-ink: #143522;
+  background: #fffaf0;
+  color: var(--about-ink);
+}
+
+.about-page-hero {
+  height: clamp(240px, 30vw, 320px);
+  display: flex;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+  padding: 28px 8%;
+  background:
+    linear-gradient(90deg, rgba(0, 48, 25, .92) 0%, rgba(0, 48, 25, .72) 36%, rgba(0, 48, 25, .08) 78%),
+    var(--about-hero-image) 67% 52% / cover no-repeat;
+  clip-path: none;
+  color: #fff;
+}
+
+.about-page-hero::after {
+  content: '';
+  height: 28px;
+  position: absolute;
+  right: -3%;
+  bottom: -13px;
+  left: -3%;
+  border-radius: 50% 50% 0 0 / 80% 80% 0 0;
+  background: #fffaf0;
+}
+
+.about-page-hero-copy {
+  max-width: 470px;
+  text-align: center;
+}
+
+.about-page-hero h1 {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(42px, 6vw, 66px);
+  line-height: 1;
+}
+
+.about-page-divider {
+  width: 205px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 7px auto 4px;
+  color: #e6bd52;
+  font-size: 23px;
+}
+
+.about-page-divider::before,
+.about-page-divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: #d6a829;
+}
+
+.about-page-hero-copy p {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(15px, 2vw, 19px);
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.about-parish-section,
+.about-history {
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: .8fr 1.2fr;
+  align-items: center;
+  gap: 28px;
+  margin: 0 auto;
+  padding: 18px 3.2% 12px;
+}
+
+.about-parish-copy h2,
+.about-history-copy h2 {
+  margin: 0 0 8px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(25px, 3.3vw, 34px);
+  line-height: 1.12;
+}
+
+.about-parish-copy p,
+.about-history-copy p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.about-parish-section > img {
+  width: 100%;
+  height: 190px;
+  display: block;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: center 58%;
+}
+
+.about-values {
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 auto;
+  padding: 0 3.2% 12px;
+}
+
+.about-value-card {
+  min-height: 88px;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid #eee3c5;
+  border-radius: 13px;
+  background: #f7f0dc;
+}
+
+.about-value-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--about-green);
+  color: #fff;
+}
+
+.about-value-icon svg {
+  width: 27px;
+  height: 27px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.about-value-card h2 {
+  margin: 0 0 3px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 18px;
+}
+
+.about-value-card p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.about-history {
+  grid-template-columns: .9fr 1.1fr;
+  padding-top: 5px;
+  padding-bottom: 18px;
+}
+
+.about-history-copy p {
+  margin-bottom: 11px;
+}
+
+.about-history-copy > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 20px;
+  background: var(--about-green);
+  color: #fff;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 11px;
+}
+
+.about-history > img {
+  width: 100%;
+  height: 180px;
+  display: block;
+  border-radius: 12px;
+  object-fit: cover;
+  filter: sepia(.55);
+}
+
+.about-quote {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  margin: 0 2.2% 16px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(4, 66, 39, .9), rgba(4, 66, 39, .85)), var(--about-hero-image) center / cover no-repeat;
+  color: #fff;
+}
+
+.about-quote p {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+  text-align: center;
+}
+
+.about-quote small {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.about-quote a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid #d5ab45;
+  border-radius: 20px;
+  color: #f1c956;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .about-page-hero {
+    height: 225px;
+    background-position: center, 62% center;
+  }
+
+  .about-page-hero-copy {
+    text-align: left;
+  }
+
+  .about-page-hero h1 {
+    font-size: 40px;
+  }
+
+  .about-page-divider {
+    width: 150px;
+    margin-left: 0;
+  }
+
+  .about-page-hero-copy p {
+    font-size: 14px;
+  }
+
+  .about-parish-section,
+  .about-history {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 18px 4% 12px;
+  }
+
+  .about-parish-section > img {
+    height: 180px;
+  }
+
+  .about-values {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 0 4% 12px;
+  }
+
+  .about-history > img {
+    height: 175px;
+  }
+
+  .about-quote {
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 3% 14px;
+    padding: 14px 10px;
+  }
+
+  .about-quote p {
+    font-size: 13px;
+  }
+}
+
+.about-team-section { max-width:1280px; margin:8px auto 18px; padding:8px 3.2% 0; }
+.about-team-section > header { margin-bottom:11px; }
+.about-team-kicker { margin:0 0 3px; color:#98752c; font-size:10px; font-weight:700; letter-spacing:.12em; }
+.about-team-section > header h2 { margin:0; color:#073d1c; font-family:'Playfair Display',Georgia,serif; font-size:clamp(23px,3vw,31px); }
+.about-team-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:0; padding:0; list-style:none; }
+.about-church-leaders .about-team-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.about-team-card { min-height:110px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:12px 8px; border:1px solid #dfe7d8; border-radius:15px; background:linear-gradient(145deg,#fffdf7,#f0f5eb); box-shadow:0 5px 14px rgba(23,61,32,.07); text-align:center; }
+.about-team-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:50%; background:#e8f0e4; color:#075321; }
+.about-team-icon svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.about-team-card h3 { margin:0; color:#193a22; font-family:'Playfair Display',Georgia,serif; font-size:14px; line-height:1.2; }
+@media(max-width:680px) {
+ .about-team-section { margin:8px auto 14px; padding:8px 4% 0; }
+ .about-team-grid,.about-church-leaders .about-team-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+ .about-team-card { min-height:96px; }
+ .about-team-card h3 { font-size:13px; }
+}

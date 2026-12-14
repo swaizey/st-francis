@@ -115,19 +115,6 @@ const Login = () => {
           <p>{changingPassword ? 'Set a new password to secure your account' : 'Sign in to your account'}</p>
         </section>
 
-        {!changingPassword && (
-          <GoogleSignInButton
-            className="login-google-button"
-            onCredential={handleGoogleCredential}
-            onError={setNotice}
-          >
-            <span className="login-google-mark" aria-hidden="true">G</span>
-            <span>Continue with Google</span>
-          </GoogleSignInButton>
-        )}
-
-        {!changingPassword && <div className="login-divider"><span />or<span /></div>}
-
         <form className="login-form" onSubmit={handleSubmit}>
           {changingPassword ? (
             <>
@@ -200,6 +187,18 @@ const Login = () => {
           )}
           {notice && <p className="login-notice" role="status">{notice}</p>}
         </form>
+
+        {!changingPassword && <div className="login-divider"><span />OR<span /></div>}
+        {!changingPassword && (
+          <GoogleSignInButton
+            className="login-google-button"
+            onCredential={handleGoogleCredential}
+            onError={setNotice}
+          >
+            <span className="login-google-mark" aria-hidden="true">G</span>
+            <span>Continue with Google</span>
+          </GoogleSignInButton>
+        )}
 
         {!changingPassword && (
           <p className="login-signup">
