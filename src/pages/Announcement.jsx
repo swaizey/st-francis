@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Nav from '../components/Nav.jsx'
-import ParishLogo from '../components/ParishLogo.jsx'
+import MobileNav from '../components/Mobile Nav.jsx'
+import Footer from '../components/Footer.jsx'
 import { announcements } from '../parishContent.js'
 import './Announcement.css'
 
@@ -63,7 +63,7 @@ const Announcement = () => {
               <p>St Francis of Asisi Parish</p>
               <span><i />Ideal Parish<i /></span>
             </div>
-            <ParishLogo className="announcement-app-logo" />
+            <MobileNav />
           </header>
           <div className="announcements-hero-copy">
             <h1><AnnouncementIcon name="megaphone" size={36} />Announcements</h1>
@@ -172,7 +172,7 @@ const Announcement = () => {
           </form>
         </section>
       </main>
-      <Nav />
+      <Footer />
     </>
   )
 }

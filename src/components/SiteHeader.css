@@ -1,0 +1,201 @@
+.site-header {
+  position: relative;
+  z-index: 20;
+  background: #fff;
+}
+
+.utility-bar {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5.5%;
+  background: #174e32;
+  color: #fff;
+  font-size: 10px;
+}
+
+.utility-bar b {
+  margin-right: 5px;
+  color: #dfb95f;
+  font-size: 15px;
+}
+
+.utility-bar i {
+  margin: 0 7px;
+  color: #cbd8cc;
+  font-style: normal;
+}
+
+.utility-details {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.utility-details span:last-child {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 50%;
+  font-size: 8px;
+}
+
+.main-nav {
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5.5%;
+  background: #fffef8;
+  box-shadow: 0 2px 10px rgba(23,78,50,.08);
+}
+
+.church-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 260px;
+}
+
+.parish-logo.header-emblem {
+  width: 62px;
+  height: 62px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  object-fit: contain;
+}
+
+.church-brand span {
+  display: flex;
+  flex-direction: column;
+  line-height: .95;
+}
+
+.church-brand strong {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 21px;
+  color: #4a2d20;
+}
+
+.church-brand em {
+  margin-top: 4px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #4a2d20;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(8px, 1.2vw, 18px);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(11px, 1.05vw, 14px);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nav-links a {
+  border-bottom: 2px solid transparent;
+  padding: 30px 0 12px;
+}
+
+.nav-links a.active {
+  color: #174e32;
+  border-bottom-color: #174e32;
+}
+
+.nav-links .donate-link {
+  min-width: 88px;
+  margin-left: 4px;
+  padding: 10px 13px;
+  border: 0;
+  border-radius: 24px;
+  background: #174e32;
+  color: #fff;
+  text-align: center;
+}
+
+.profile-nav-link {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 2px solid #d5e2d1;
+  border-radius: 50%;
+  background: #edf3e9;
+  color: #075321;
+}
+
+.profile-nav-link svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.profile-nav-link:focus-visible { outline:3px solid #d8b356; outline-offset:3px; }
+
+@media (max-width: 900px) {
+  .main-nav {
+    height: 72px;
+  }
+
+  .church-brand {
+    min-width: 220px;
+  }
+
+  .parish-logo.header-emblem {
+    width: 52px;
+    height: 52px;
+  }
+
+  .nav-links {
+    gap: 7px;
+  }
+
+  .nav-links a:nth-last-child(-n+2) {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .utility-bar {
+    height: 26px;
+  }
+
+  .utility-details span:not(:last-child) {
+    display: none;
+  }
+
+  .main-nav {
+    height: 66px;
+  }
+
+  .church-brand {
+    min-width: 0;
+  }
+
+  .church-brand strong {
+    font-size: 16px;
+  }
+
+  .church-brand em {
+    font-size: 13px;
+  }
+
+  .nav-links a:not(.active):not(.donate-link) {
+    display: none;
+  }
+
+  .nav-links {
+    margin-left: auto;
+  }
+
+  .nav-links .donate-link {
+    min-width: 78px;
+  }
+
+  .profile-nav-link { display:none; }
+}

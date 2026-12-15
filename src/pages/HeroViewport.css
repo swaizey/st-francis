@@ -1,0 +1,80 @@
+/* Keep image-led page heroes at least 70% tall on desktop and mobile. */
+.about-page-hero,
+.announcements-hero,
+.contact-page-hero,
+.gallery-hero,
+.login-hero,
+.mass-services-hero,
+.news-events-hero,
+.activities-hero,
+.parishioner-hero,
+.office-hero,
+.profile-hero,
+.registration-hero,
+.societies-hero {
+  min-height: 70% !important;
+}
+
+/* These page heroes use homehero.png on desktop and its mobile crop on phones. */
+@media (max-width: 760px) {
+  .welcome-hero {
+    min-height: 70%;
+  }
+
+  .about-page-hero,
+  .announcements-hero,
+  .contact-page-hero,
+  .gallery-hero,
+  .login-hero,
+  .news-events-hero,
+  .activities-hero,
+  .parishioner-hero,
+  .profile-hero,
+  .registration-hero,
+  .societies-hero {
+    background-image: linear-gradient(rgba(3, 48, 23, .3), rgba(3, 48, 23, .3)), url('../assets/homeheromobile.png') !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .about-page-hero {
+    background-image: linear-gradient(180deg, rgba(3, 48, 23, .12), rgba(3, 48, 23, .9)), url('../assets/homeheromobile.png') !important;
+  }
+
+  .announcements-hero {
+    background-image: linear-gradient(180deg, rgba(3, 48, 23, .12), rgba(3, 48, 23, .9)), url('../assets/homeheromobile.png') !important;
+  }
+
+  .contact-page-hero,
+  .gallery-hero,
+  .login-hero,
+  .profile-hero,
+  .registration-hero,
+  .parishioner-hero {
+    background-image: linear-gradient(180deg, rgba(3, 48, 23, .12), rgba(3, 48, 23, .9)), url('../assets/homeheromobile.png') !important;
+  }
+
+  .mass-services-hero {
+    background-image: linear-gradient(180deg, rgba(3, 48, 23, .12), rgba(3, 48, 23, .9)), var(--mass-services-image) !important;
+  }
+
+  .news-events-hero {
+    background-image: linear-gradient(180deg, rgba(3, 48, 23, .12), rgba(3, 48, 23, .9)), var(--news-events-mobile-hero-image) !important;
+  }
+
+  .activities-hero {
+    background-image: linear-gradient(180deg, rgba(3, 48, 23, .12), rgba(3, 48, 23, .9)), var(--activities-mobile-hero-image) !important;
+  }
+
+  .parish-life-hero {
+    background-image: linear-gradient(180deg, rgba(3, 48, 23, .12), rgba(3, 48, 23, .9)), var(--parish-life-hero-image) !important;
+  }
+
+  .office-hero {
+    background-image: linear-gradient(180deg, rgba(3, 48, 23, .12), rgba(3, 48, 23, .9)), url('../assets/bg-officehur.png') !important;
+  }
+
+  .societies-hero {
+    background-image: linear-gradient(180deg, rgba(3, 48, 23, .12), rgba(3, 48, 23, .9)), var(--societies-mobile-hero-image) !important;
+  }
+}

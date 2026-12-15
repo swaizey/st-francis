@@ -1,0 +1,428 @@
+.mass-services-page {
+  --mass-green: #07552c;
+  --mass-ink: #143522;
+  --mass-gold: #d7a52f;
+  background: #fffaf0;
+  color: var(--mass-ink);
+}
+
+.mass-services-hero {
+  min-height: 70%;
+  height: clamp(250px, 33vw, 350px);
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 32px 7%;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(0, 48, 25, .92) 0%, rgba(0, 48, 25, .68) 34%, rgba(0, 48, 25, .04) 72%),
+    var(--mass-services-image) center / cover no-repeat;
+  clip-path: none;
+  color: #fff;
+}
+
+.mass-services-hero-copy {
+  max-width: 500px;
+  text-align: center;
+}
+
+.mass-services-hero h1 {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(40px, 6vw, 64px);
+  line-height: 1.05;
+}
+
+.hero-cross-divider {
+  width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 5px auto 10px;
+  color: #e6bd52;
+  font-size: 24px;
+}
+
+.hero-cross-divider::before,
+.hero-cross-divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: #d6a829;
+}
+
+.mass-services-hero-copy p {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(15px, 2vw, 19px);
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.mass-schedule-section {
+  padding: 20px 3.2% 12px;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(240, 218, 160, .24), transparent 70%),
+    #fffaf0;
+}
+
+.mass-section-heading,
+.sacrament-heading {
+  text-align: center;
+}
+
+.mass-section-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 1px;
+  color: #c99412;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.mass-section-kicker::before,
+.mass-section-kicker::after {
+  content: '';
+  width: 65px;
+  height: 1px;
+  background: #d8aa3b;
+}
+
+.mass-section-heading h2,
+.sacrament-heading h2 {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(26px, 3.7vw, 36px);
+  line-height: 1.15;
+}
+
+.mass-time-grid {
+  max-width: 1180px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 8px auto 0;
+}
+
+.mass-time-card {
+  min-height: 128px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 10px;
+  border: 1px solid #eee3c5;
+  border-radius: 12px;
+  background: rgba(248, 242, 222, .65);
+  text-align: center;
+}
+
+.mass-time-card > svg {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 5px;
+  color: var(--mass-green);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mass-time-card h3 {
+  margin: 0 0 5px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 17px;
+}
+
+.mass-time-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.sacraments-section {
+  max-width: 1320px;
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  align-items: center;
+  gap: 28px;
+  margin: 12px auto 16px;
+  padding: 0 2.2%;
+}
+
+.worship-image {
+  width: 100%;
+  height: 340px;
+  display: block;
+  border-radius: 13px;
+  object-fit: cover;
+  object-position: center;
+}
+
+.sacrament-heading {
+  margin-bottom: 10px;
+}
+
+.sacrament-heading .mass-section-kicker {
+  font-size: 14px;
+}
+
+.sacrament-heading h2 {
+  font-size: clamp(25px, 3.2vw, 33px);
+}
+
+.sacrament-schedule-intro {
+  max-width: 480px;
+  margin: 7px auto 0;
+  color: #596354;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sacrament-list {
+  display: grid;
+  gap: 8px;
+}
+
+.sacrament-card {
+  min-height: 76px;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 5px 0;
+  border-radius: 12px;
+  background: #e8f0d2;
+}
+
+.sacrament-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #dceac0;
+}
+
+.sacrament-icon img {
+  width: 39px;
+  height: 39px;
+  object-fit: contain;
+}
+
+.adoration-icon svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sacrament-card h3 {
+  margin: 0 0 2px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 13px;
+}
+
+.sacrament-card p {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 10px;
+  font-style: italic;
+}
+
+.sacrament-card .sacrament-schedule {
+  margin-top: 5px;
+  color: #07552c;
+  font-family: inherit;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sacrament-appointment-link {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 5px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: var(--mass-green);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sacrament-appointment-link:hover {
+  background: #043e20;
+}
+
+.sacrament-card a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 10px;
+}
+
+.adoration-banner {
+  max-width: 1320px;
+  min-height: 72px;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin: 0 auto 18px;
+  padding: 8px 20px;
+  border-radius: 12px;
+  background: #e7efd0;
+}
+
+.adoration-icon {
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-right: 1px solid #28613d;
+  color: var(--mass-green);
+}
+
+.adoration-icon svg {
+  width: 40px;
+  height: 40px;
+}
+
+.adoration-banner h2 {
+  margin: 0 0 3px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 17px;
+}
+
+.adoration-banner p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.adoration-banner a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 17px;
+  border-radius: 22px;
+  background: var(--mass-green);
+  color: #fff;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .mass-services-hero {
+    height: 300px;
+    min-height: 70%;
+    padding: 26px 5%;
+    background-position: center, 60% center;
+  }
+
+  .mass-services-hero-copy {
+    max-width: 360px;
+  }
+
+  .mass-time-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .sacraments-section {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 15px;
+  }
+
+  .worship-image {
+    height: 260px;
+  }
+
+  .adoration-banner {
+    margin: 0 2.2% 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .mass-services-hero {
+    height: 250px;
+    min-height: 70%;
+    background-position: center, 62% center;
+  }
+
+  .mass-services-hero h1 {
+    font-size: 38px;
+  }
+
+  .mass-services-hero-copy p br {
+    display: none;
+  }
+
+  .mass-schedule-section {
+    padding-right: 4%;
+    padding-left: 4%;
+  }
+
+  .mass-time-card {
+    min-height: 120px;
+  }
+
+  .sacrament-card {
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 7px;
+    padding-right: 8px;
+  }
+
+  .sacrament-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .sacrament-card h3 {
+    font-size: 11px;
+  }
+
+  .sacrament-card p,
+  .sacrament-card a {
+    font-size: 9px;
+  }
+
+  .sacrament-card .sacrament-schedule {
+    font-size: 10px;
+  }
+
+  .adoration-banner {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .adoration-icon {
+    grid-row: span 2;
+  }
+
+  .adoration-banner p {
+    font-size: 10px;
+  }
+
+  .adoration-banner a {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

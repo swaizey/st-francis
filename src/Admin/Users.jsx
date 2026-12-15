@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { authGet, authRequest, getSession } from '../auth.js'
+import { loadAdminRecords } from './adminData.js'
 import './Users.css'
 
 const iconPaths = {
@@ -21,29 +24,6 @@ function UsersIcon({ name, size = 20 }) {
   )
 }
 
-const parishioners = [
-  { id: 1, name: 'Chinedu Okafor', email: 'chinedu.okafor@gmail.com', phone: '0803 123 4567', society: 'Legion of Mary', zone: 'Zone A', date: 'Dec 10, 2026', status: 'Active' },
-  { id: 2, name: 'Ngozi Eze', email: 'ngozi.eze@gmail.com', phone: '0806 789 0123', society: 'Catechism', zone: 'Zone B', date: 'Dec 08, 2026', status: 'Active' },
-  { id: 3, name: 'Ikechukwu Uche', email: 'ikechukwu.uche@gmail.com', phone: '0812 345 6789', society: 'St. Vincent de Paul', zone: 'Zone A', date: 'Dec 05, 2026', status: 'Active' },
-  { id: 4, name: 'Amaka Nwosu', email: 'amaka.nwosu@gmail.com', phone: '0703 222 3344', society: 'Sacred Heart', zone: 'Zone C', date: 'Dec 03, 2026', status: 'Active' },
-  { id: 5, name: 'Emmanuel Dike', email: 'emmanuel.dike@gmail.com', phone: '0816 555 6677', society: 'Knights of St. John', zone: 'Zone B', date: 'Dec 01, 2026', status: 'Active' },
-]
-
-const pastoralTeam = [
-  { id: 1, name: 'Rev. Fr. Michael Okafor', email: 'm.okafor@stfrancisparish.org', phone: '0803 111 2233', role: 'Parish Priest', zone: 'Parish Office', status: 'Active' },
-  { id: 2, name: 'Sr. Mary Uche', email: 'mary.uche@stfrancisparish.org', phone: '0806 222 3344', role: 'Assistant Parish Priest', zone: 'Parish Office', status: 'Active' },
-  { id: 3, name: 'Deacon John Nwosu', email: 'john.nwosu@stfrancisparish.org', phone: '0812 333 4455', role: 'Permanent Deacon', zone: 'Zone A', status: 'Active' },
-  { id: 4, name: 'Mrs. Grace Eze', email: 'grace.eze@stfrancisparish.org', phone: '0703 444 5566', role: 'Pastoral Council Chair', zone: 'Zone B', status: 'Active' },
-]
-
-const users = [
-  { id: 1, name: 'Adaobi Okeke', email: 'adaobi.okeke@gmail.com', phone: '0802 111 2222', role: 'Administrator', lastActive: 'Today, 9:42 AM', status: 'Active' },
-  { id: 2, name: 'Peter Nnamdi', email: 'peter.nnamdi@gmail.com', phone: '0805 333 4444', role: 'Content Editor', lastActive: 'Today, 8:16 AM', status: 'Active' },
-  { id: 3, name: 'Blessing Eze', email: 'blessing.eze@gmail.com', phone: '0810 555 6666', role: 'Events Manager', lastActive: 'Yesterday', status: 'Active' },
-  { id: 4, name: 'Francis Obi', email: 'francis.obi@gmail.com', phone: '0701 777 8888', role: 'Media Manager', lastActive: 'Dec 09, 2026', status: 'Pending' },
-  { id: 5, name: 'Theresa Nwankwo', email: 'theresa.nwankwo@gmail.com', phone: '0814 999 0000', role: 'Member', lastActive: 'Dec 08, 2026', status: 'Active' },
-]
-
 const managementTabs = [
   { label: 'Parishioners', icon: 'people' },
   { label: 'Pastoral Team', icon: 'star' },
@@ -53,12 +33,11 @@ const managementTabs = [
 const tableColumns = {
   Parishioners: [
     { key: 'name', label: 'Full Name' },
-    { key: 'email', label: 'Email' },
     { key: 'phone', label: 'Phone' },
-    { key: 'society', label: 'Society' },
-    { key: 'zone', label: 'Zone' },
+    { key: 'familyName', label: 'Family' },
+    { key: 'society', label: 'Societies' },
+    { key: 'origin', label: 'State / LGA' },
     { key: 'date', label: 'Registration Date' },
-    { key: 'status', label: 'Status' },
   ],
   'Pastoral Team': [
     { key: 'name', label: 'Full Name' },
@@ -73,25 +52,117 @@ const tableColumns = {
     { key: 'email', label: 'Email' },
     { key: 'phone', label: 'Phone' },
     { key: 'role', label: 'Role' },
-    { key: 'lastActive', label: 'Last Active' },
-    { key: 'status', label: 'Status' },
+    { key: 'createdAt', label: 'Created' },
   ],
 }
 
 function Users({ onNotice }) {
+  const session = getSession()
+  const isSuperAdmin = session?.user?.role === 'super_admin'
   const [activeTab, setActiveTab] = useState('Parishioners')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('All Members')
   const [societyFilter, setSocietyFilter] = useState('All Societies')
-  const [zoneFilter, setZoneFilter] = useState('All Zones')
-  const sourceRows = activeTab === 'Parishioners' ? parishioners : activeTab === 'Pastoral Team' ? pastoralTeam : users
+  const [accounts, setAccounts] = useState([])
+  const [parishionerRecords, setParishionerRecords] = useState([])
+  const [teamRecords, setTeamRecords] = useState([])
+  const [parishionersLoading, setParishionersLoading] = useState(true)
+  const [accountsLoading, setAccountsLoading] = useState(isSuperAdmin)
+  const [resettingAccount, setResettingAccount] = useState('')
+  const [temporaryPassword, setTemporaryPassword] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      loadAdminRecords('parishioners', session?.token),
+      loadAdminRecords('users', session?.token),
+    ])
+      .then(([parishioners, teamMembers]) => {
+        if (active) {
+          setParishionerRecords(parishioners)
+          setTeamRecords(teamMembers)
+        }
+      })
+      .catch((error) => {
+        if (active) onNotice(error.message)
+      })
+      .finally(() => {
+        if (active) setParishionersLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [onNotice, session?.token])
+
+  useEffect(() => {
+    if (!isSuperAdmin) return
+    let active = true
+    authGet('users', session.token)
+      .then((result) => {
+        if (active) setAccounts(result.users)
+      })
+      .catch((error) => {
+        if (active) onNotice(error.message)
+      })
+      .finally(() => {
+        if (active) setAccountsLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [isSuperAdmin, onNotice, session?.token])
+
+  const resetAccountPassword = async (account) => {
+    if (!window.confirm(`Reset the password for ${account.fullName}? Their current sessions will be signed out.`)) return
+
+    setResettingAccount(account.id)
+    setTemporaryPassword(null)
+    try {
+      const result = await authRequest('reset-password', { userId: account.id }, session.token)
+      setTemporaryPassword({ ...result, fullName: account.fullName })
+    } catch (error) {
+      onNotice(error.message)
+    } finally {
+      setResettingAccount('')
+    }
+  }
+
+  const parishionerRows = useMemo(() => parishionerRecords.map(({ id, data, createdAt }) => ({
+    id,
+    name: data.fullName,
+    phone: data.phone || '',
+    familyName: data.familyName || '',
+    society: Array.isArray(data.societies) ? data.societies.join(', ') : '',
+    origin: [data.stateOfOrigin, data.localGovernmentArea].filter(Boolean).join(' / '),
+    date: createdAt ? new Date(createdAt).toLocaleDateString() : '',
+    maritalStatus: data.maritalStatus || '',
+  })), [parishionerRecords])
+  const pastoralTeam = useMemo(() => teamRecords.map(({ id, data }) => ({
+    id,
+    name: data.fullName || data.name || 'Unnamed team member',
+    email: data.email || '',
+    phone: data.phone || '',
+    role: data.role || '',
+    zone: data.zone || '',
+    status: data.status || 'Active',
+  })), [teamRecords])
+  const accountRows = useMemo(() => accounts.map((account) => ({
+    id: account.id,
+    name: account.fullName,
+    email: account.email,
+    phone: account.phone || '',
+    role: account.role.replace('_', ' '),
+    createdAt: account.createdAt ? new Date(account.createdAt).toLocaleDateString() : '',
+  })), [accounts])
+  const parishionerSocieties = useMemo(() => [...new Set(parishionerRows.flatMap((person) => person.society.split(', ').filter(Boolean)))], [parishionerRows])
+  const sourceRows = activeTab === 'Parishioners' ? parishionerRows : activeTab === 'Pastoral Team' ? pastoralTeam : accountRows
+  const visibleTabs = isSuperAdmin ? managementTabs : managementTabs.filter((tab) => tab.label !== 'Users')
   const rows = sourceRows.filter((row) => {
-    const searchText = `${row.name} ${row.email} ${row.phone}`.toLowerCase()
+    const searchText = `${row.name} ${row.email || ''} ${row.phone} ${row.familyName || ''}`.toLowerCase()
     return (
       searchText.includes(search.trim().toLowerCase())
-      && (statusFilter === 'All Members' || row.status === statusFilter)
-      && (activeTab !== 'Parishioners' || societyFilter === 'All Societies' || row.society === societyFilter)
-      && (activeTab !== 'Parishioners' || zoneFilter === 'All Zones' || row.zone === zoneFilter)
+      && (activeTab !== 'Pastoral Team' || statusFilter === 'All Members' || row.status === statusFilter)
+      && (activeTab !== 'Parishioners' || societyFilter === 'All Societies' || row.society.split(', ').includes(societyFilter))
     )
   })
   const columns = tableColumns[activeTab]
@@ -107,13 +178,74 @@ function Users({ onNotice }) {
             <p>Manage parishioners and pastoral team</p>
           </div>
         </div>
-        <button className="add-parishioner-button" type="button" onClick={() => onNotice('Parishioner registration is not connected yet.')}>
+        <Link className="add-parishioner-button" to="/parishioner-registration">
           <UsersIcon name="add" size={19} /> Add Parishioner
-        </button>
+        </Link>
       </div>
 
+      {isSuperAdmin && (
+        <section className="admin-role-panel panel" aria-labelledby="admin-role-title">
+          <div className="admin-role-heading">
+            <div>
+              <h2 id="admin-role-title">Administrator accounts</h2>
+              <p>Admin accounts are created from the server shell. Password resets require a new sign-in password.</p>
+            </div>
+            <span>
+              {accounts.filter((account) => account.role === 'super_admin').length}/3 super admins
+              {'; '}
+              {accounts.filter((account) => account.role === 'admin').length}/1 admin
+            </span>
+          </div>
+          {accountsLoading ? (
+            <p className="admin-role-empty">Loading accounts…</p>
+          ) : (
+            <div className="admin-role-list">
+              {accounts.map((account) => (
+                <div className="admin-role-row" key={account.id}>
+                  <span><strong>{account.fullName}</strong><small>{account.email}</small></span>
+                  <span className={`admin-role-badge ${account.role}`}>{account.role.replace('_', ' ')}</span>
+                  {account.role === 'admin' && (
+                    <button
+                      type="button"
+                      disabled={Boolean(resettingAccount)}
+                      onClick={() => resetAccountPassword(account)}
+                    >
+                      {resettingAccount === account.id ? 'Resetting…' : 'Reset password'}
+                    </button>
+                  )}
+                </div>
+              ))}
+              {accounts.length === 0 && <p className="admin-role-empty">No registered accounts are available.</p>}
+            </div>
+          )}
+          {temporaryPassword && (
+            <div className="temporary-password-notice" role="status">
+              <p>
+                Temporary password for <strong>{temporaryPassword.fullName}</strong>. Share it securely;
+                it is shown only once and must be changed at sign-in.
+              </p>
+              <code>{temporaryPassword.temporaryPassword}</code>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(temporaryPassword.temporaryPassword)
+                    onNotice('Temporary password copied.')
+                  } catch {
+                    onNotice('Could not copy the temporary password. Please select and copy it manually.')
+                  }
+                }}
+              >
+                Copy
+              </button>
+              <button type="button" onClick={() => setTemporaryPassword(null)}>Dismiss</button>
+            </div>
+          )}
+        </section>
+      )}
+
       <div className="management-tabs" role="tablist" aria-label="People management sections">
-        {managementTabs.map((tab) => (
+        {visibleTabs.map((tab) => (
           <button
             key={tab.label}
             id={`management-tab-${tab.label.toLowerCase().replace(' ', '-')}`}
@@ -127,7 +259,6 @@ function Users({ onNotice }) {
               setSearch('')
               setStatusFilter('All Members')
               setSocietyFilter('All Societies')
-              setZoneFilter('All Zones')
             }}
           >
             <UsersIcon name={tab.icon} size={19} />{tab.label}
@@ -150,6 +281,7 @@ function Users({ onNotice }) {
                 <span><strong>{member.name}</strong><em>{member.role}</em></span>
               </article>
             ))}
+            {pastoralTeam.length === 0 && <p>No pastoral team records have been added.</p>}
           </div>
         </section>
       )}
@@ -160,39 +292,31 @@ function Users({ onNotice }) {
             <UsersIcon name="search" size={20} />
             <input
               type="search"
-              placeholder="Search by name, email or phone..."
+            placeholder={activeTab === 'Parishioners' ? 'Search by name, phone or family...' : 'Search by name, email or phone...'}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
           </label>
-          <label className="management-filter">
-            <span className="visually-hidden">Filter by member status</span>
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-              <option>All Members</option>
-              <option>Active</option>
-              <option>Pending</option>
-            </select>
-            <UsersIcon name="chevron" size={16} />
-          </label>
+          {activeTab === 'Pastoral Team' && (
+            <label className="management-filter">
+              <span className="visually-hidden">Filter by member status</span>
+              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+                <option>All Members</option>
+                <option>Active</option>
+                <option>Pending</option>
+              </select>
+              <UsersIcon name="chevron" size={16} />
+            </label>
+          )}
           {activeTab === 'Parishioners' && (
-            <>
-              <label className="management-filter">
-                <span className="visually-hidden">Filter by society</span>
-                <select value={societyFilter} onChange={(event) => setSocietyFilter(event.target.value)}>
-                  <option>All Societies</option>
-                  {[...new Set(parishioners.map((person) => person.society))].map((society) => <option key={society}>{society}</option>)}
-                </select>
-                <UsersIcon name="chevron" size={16} />
-              </label>
-              <label className="management-filter">
-                <span className="visually-hidden">Filter by zone</span>
-                <select value={zoneFilter} onChange={(event) => setZoneFilter(event.target.value)}>
-                  <option>All Zones</option>
-                  {[...new Set(parishioners.map((person) => person.zone))].map((zone) => <option key={zone}>{zone}</option>)}
-                </select>
-                <UsersIcon name="chevron" size={16} />
-              </label>
-            </>
+            <label className="management-filter">
+              <span className="visually-hidden">Filter by society</span>
+              <select value={societyFilter} onChange={(event) => setSocietyFilter(event.target.value)}>
+                <option>All Societies</option>
+                {parishionerSocieties.map((society) => <option key={society}>{society}</option>)}
+              </select>
+              <UsersIcon name="chevron" size={16} />
+            </label>
           )}
           <button className="management-search-button" type="button" onClick={() => setSearch(search.trim())}>
             <UsersIcon name="search" size={18} />Search
@@ -209,7 +333,9 @@ function Users({ onNotice }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, index) => (
+              {activeTab === 'Parishioners' && parishionersLoading ? (
+                <tr><td className="management-empty" colSpan={columns.length + 2}>Loading parishioners…</td></tr>
+              ) : rows.map((row, index) => (
                 <tr key={row.id}>
                   <td>{index + 1}</td>
                   {columns.map((column) => (
@@ -233,7 +359,7 @@ function Users({ onNotice }) {
                   </td>
                 </tr>
               ))}
-              {rows.length === 0 && (
+              {rows.length === 0 && !(activeTab === 'Parishioners' && parishionersLoading) && (
                 <tr><td className="management-empty" colSpan={columns.length + 2}>No {titleSingular}s match these filters.</td></tr>
               )}
             </tbody>

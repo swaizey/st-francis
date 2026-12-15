@@ -112,10 +112,10 @@
   min-height: 170px;
   flex: 1;
   margin-top: auto;
-  background-position: center bottom;
+  background-position: 80% center;
   background-repeat: no-repeat;
   background-size: cover;
-  opacity: .8;
+  opacity: 1;
 }
 
 .admin-main {

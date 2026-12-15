@@ -1,27 +1,7 @@
-import { useState } from 'react'
-import altarImage from '../assets/missal.png'
-import rosaryImage from '../assets/pof.png'
-import choirImage from '../assets/Festive Choir Singing in Church.png'
-import bishopImage from '../assets/bishop.png'
+import { useEffect, useMemo, useState } from 'react'
+import { getSession } from '../auth.js'
+import { loadAdminRecords } from './adminData.js'
 import './Announcement.css'
-
-const announcements = [
-  { id: 1, title: 'Parish Meeting This Sunday', type: 'General', date: 'Dec 14, 2026', audience: 'All Parishioners', status: 'Published', priority: 'Important', description: 'All parishioners are kindly reminded of our general parish meeting this Sunday after the 9:00 AM Mass.', author: 'Rev. Fr. Michael Okafor', image: altarImage },
-  { id: 2, title: 'Christmas Carol Service', type: 'Event', date: 'Dec 25, 2026', audience: 'All Parishioners', status: 'Published', priority: 'Event', description: 'Join us for an evening of Christmas carols, prayer, and fellowship with the parish community.', author: 'Parish Office', image: choirImage },
-  { id: 3, title: 'Office Closure Notice', type: 'Notice', date: 'Dec 20, 2026', audience: 'All Members', status: 'Draft', priority: 'Notice', description: 'The parish office will close for the Christmas holiday and reopen in the new year.', author: 'Parish Office', image: altarImage },
-  { id: 4, title: 'Healing Mass Reminder', type: 'General', date: 'Dec 28, 2026', audience: 'All Parishioners', status: 'Published', priority: 'Important', description: 'All are welcome to join the parish for a special Healing Mass this month.', author: 'Rev. Fr. Michael Okafor', image: rosaryImage },
-  { id: 5, title: 'New Year Thanksgiving', type: 'Event', date: 'Jan 01, 2027', audience: 'All Parishioners', status: 'Published', priority: 'Event', description: 'Welcome the new year in prayer and thanksgiving at the parish.', author: 'Parish Office', image: bishopImage },
-  { id: 6, title: 'Bible Study Session', type: 'Event', date: 'Jan 10, 2027', audience: 'All Members', status: 'Draft', priority: 'Event', description: 'Come together for scripture, reflection, and discussion at the parish hall.', author: 'Catechism Society', image: altarImage },
-]
-
-const events = [
-  { id: 1, title: 'Christmas Carol Service', date: 'Dec 25, 2026', month: 'DEC', day: '25', time: '9:00 AM – 12:00 PM', location: 'Main Church', image: choirImage },
-  { id: 2, title: 'Healing Mass', date: 'Dec 28, 2026', month: 'DEC', day: '28', time: '7:00 AM – 9:00 AM', location: 'Main Church', image: rosaryImage },
-  { id: 3, title: 'New Year Thanksgiving', date: 'Jan 01, 2027', month: 'JAN', day: '01', time: '9:00 AM – 11:00 AM', location: 'Main Church', image: bishopImage },
-  { id: 4, title: 'Bible Study Session', date: 'Jan 10, 2027', month: 'JAN', day: '10', time: '6:00 PM – 8:00 PM', location: 'Parish Hall', image: altarImage },
-  { id: 5, title: 'Parish Retreat', date: 'Jan 17, 2027', month: 'JAN', day: '17', time: '8:00 AM – 4:00 PM', location: 'Parish Hall', image: altarImage },
-  { id: 6, title: 'Youth Day', date: 'Jan 24, 2027', month: 'JAN', day: '24', time: '9:00 AM – 12:00 PM', location: 'Church Grounds', image: choirImage },
-]
 
 const iconPaths = {
   megaphone: <><path d="m3 11 18-6v14L3 13v-2Z" /><path d="M7 14v5a2 2 0 0 0 2 2h2l-1-5m10-9v12" /></>,
@@ -47,10 +27,65 @@ function AnnouncementIcon({ name, size = 18 }) {
 }
 
 function AnnouncementManagement({ onNotice }) {
+  const session = getSession()
+  const [announcementRecords, setAnnouncementRecords] = useState([])
+  const [activityRecords, setActivityRecords] = useState([])
+  const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
   const [eventStart, setEventStart] = useState(0)
   const pageSize = 3
-  const pageCount = Math.ceil(announcements.length / pageSize)
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      loadAdminRecords('announcements', session.token),
+      loadAdminRecords('activities', session.token),
+    ])
+      .then(([announcementItems, activityItems]) => {
+        if (active) {
+          setAnnouncementRecords(announcementItems)
+          setActivityRecords(activityItems)
+        }
+      })
+      .catch((error) => {
+        if (active) onNotice(error.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [onNotice, session.token])
+
+  const announcements = useMemo(() => announcementRecords.map(({ id, data, createdAt }) => ({
+    id,
+    title: data.title || 'Untitled announcement',
+    type: data.type || data.category || 'General',
+    date: data.date || (createdAt ? new Date(createdAt).toLocaleDateString() : 'Date not set'),
+    audience: data.audience || 'Audience not set',
+    status: data.status || 'Draft',
+    priority: data.priority || 'General',
+    description: data.description || '',
+    author: data.author || '',
+  })), [announcementRecords])
+  const events = useMemo(() => activityRecords
+    .map(({ id, data }) => {
+      const eventDate = new Date(data.date || data.eventDate || '')
+      const validDate = !Number.isNaN(eventDate.getTime())
+      return {
+        id,
+        title: data.title || data.name || 'Untitled activity',
+        date: validDate ? eventDate.toLocaleDateString() : '',
+        eventDate,
+        month: validDate ? eventDate.toLocaleDateString('en-US', { month: 'short' }).toUpperCase() : '',
+        day: validDate ? eventDate.toLocaleDateString('en-US', { day: '2-digit' }) : '',
+        time: data.time || 'Time not provided',
+        location: data.location || data.venue || 'Location not provided',
+      }
+    })
+    .filter((event) => event.eventDate >= new Date(new Date().toDateString()))
+    .sort((a, b) => a.eventDate - b.eventDate), [activityRecords])
+  const pageCount = Math.max(1, Math.ceil(announcements.length / pageSize))
   const visibleAnnouncements = announcements.slice((page - 1) * pageSize, page * pageSize)
   const visibleEvents = events.slice(eventStart, eventStart + 4)
   const featured = announcements[0]
@@ -74,23 +109,27 @@ function AnnouncementManagement({ onNotice }) {
             <AnnouncementIcon name="add" size={17} />Add Announcement
           </button>
         </header>
-        <article className="featured-announcement">
-          <img src={featured.image} alt="" />
-          <div className="featured-announcement-copy">
-            <span className={`announcement-priority ${featured.priority.toLowerCase()}`}>{featured.priority}</span>
-            <h3>{featured.title}</h3>
-            <p>{featured.description}</p>
-            <div className="featured-announcement-meta">
-              <span><AnnouncementIcon name="calendar" size={15} />{featured.date}</span>
-              <span><AnnouncementIcon name="user" size={15} />{featured.author}</span>
-              <span><AnnouncementIcon name="globe" size={15} />{featured.audience}</span>
+        {featured ? (
+          <article className="featured-announcement">
+            <div className="featured-announcement-placeholder"><AnnouncementIcon name="megaphone" size={34} /></div>
+            <div className="featured-announcement-copy">
+              <span className={`announcement-priority ${featured.priority.toLowerCase()}`}>{featured.priority}</span>
+              <h3>{featured.title}</h3>
+              <p>{featured.description}</p>
+              <div className="featured-announcement-meta">
+                <span><AnnouncementIcon name="calendar" size={15} />{featured.date}</span>
+                {featured.author && <span><AnnouncementIcon name="user" size={15} />{featured.author}</span>}
+                <span><AnnouncementIcon name="globe" size={15} />{featured.audience}</span>
+              </div>
             </div>
-          </div>
-          <span className={`announcement-status ${featured.status.toLowerCase()}`}><i />{featured.status}</span>
-          <button className="announcement-more-button" type="button" aria-label="More announcement actions" onClick={() => announceNotice('Announcement actions')}>
-            <AnnouncementIcon name="more" size={20} />
-          </button>
-        </article>
+            <span className={`announcement-status ${featured.status.toLowerCase()}`}><i />{featured.status}</span>
+            <button className="announcement-more-button" type="button" aria-label="More announcement actions" onClick={() => announceNotice('Announcement actions')}>
+              <AnnouncementIcon name="more" size={20} />
+            </button>
+          </article>
+        ) : (
+          <p className="announcement-empty">{loading ? 'Loading announcements…' : 'No announcements have been added.'}</p>
+        )}
         <div className="announcement-table-scroll">
           <table className="announcement-table">
             <thead>
@@ -122,11 +161,17 @@ function AnnouncementManagement({ onNotice }) {
                   </td>
                 </tr>
               ))}
+              {!loading && announcements.length === 0 && (
+                <tr><td className="announcement-empty" colSpan={7}>No announcements have been added.</td></tr>
+              )}
+              {loading && announcements.length === 0 && (
+                <tr><td className="announcement-empty" colSpan={7}>Loading announcements…</td></tr>
+              )}
             </tbody>
           </table>
         </div>
         <footer className="announcement-pagination-footer">
-          <span>Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, announcements.length)} of {announcements.length} announcements</span>
+          <span>Showing {announcements.length ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, announcements.length)}` : '0'} of {announcements.length} announcements</span>
           <nav className="announcement-pagination" aria-label="Announcement pages">
             <button type="button" aria-label="Previous page" disabled={page === 1} onClick={() => setPage((current) => current - 1)}>«</button>
             {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
@@ -166,7 +211,7 @@ function AnnouncementManagement({ onNotice }) {
             {visibleEvents.map((event) => (
               <article className="announcement-event-card" key={event.id}>
                 <div className="announcement-event-image">
-                  <img src={event.image} alt="" />
+                  <span className="announcement-event-placeholder"><AnnouncementIcon name="calendar" size={30} /></span>
                   <time><span>{event.month}</span><strong>{event.day}</strong></time>
                 </div>
                 <div className="announcement-event-copy">
@@ -179,6 +224,7 @@ function AnnouncementManagement({ onNotice }) {
                 </div>
               </article>
             ))}
+            {!loading && events.length === 0 && <p className="announcement-empty">No upcoming activities have been added.</p>}
           </div>
           <button
             className="announcement-carousel-arrow next"
@@ -190,7 +236,7 @@ function AnnouncementManagement({ onNotice }) {
             <AnnouncementIcon name="arrow" size={19} />
           </button>
         </div>
-        <footer className="events-pagination-footer">Showing 1–4 of {events.length} events</footer>
+        <footer className="events-pagination-footer">Showing {events.length ? `${eventStart + 1}–${Math.min(eventStart + 4, events.length)}` : '0'} of {events.length} events</footer>
       </section>
     </section>
   )

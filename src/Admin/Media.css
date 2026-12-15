@@ -261,6 +261,20 @@
   transition: transform .2s ease;
 }
 
+.media-image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #f8f2eb, #eadfd4);
+  color: #8e1c28;
+}
+
+.media-upload-button.is-uploading {
+  cursor: wait;
+  opacity: .75;
+}
+
 .media-card:hover .media-card-preview > img {
   transform: scale(1.035);
 }

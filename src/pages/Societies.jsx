@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Nav from '../components/Nav.jsx'
+import heroImage from '../assets/homehero.png'
+import mobileHeroImage from '../assets/homeheromobile.png'
+import SiteHeader from '../components/SiteHeader.jsx'
+import Footer from '../components/Footer.jsx'
 import { societies } from '../parishContent.js'
 import './Societies.css'
 
@@ -45,16 +48,10 @@ const Societies = () => {
   }
 
   return (
-    <>
+    <div className="app-shell societies-shell">
+      <SiteHeader />
       <main className="societies-page">
-        <section className="societies-hero">
-          <header className="societies-header">
-            <Link className="societies-back" to="/">Back</Link>
-            <div className="societies-brand">
-              <p>St Francis of Asisi Parish</p>
-              <span><i />Ideal Parish<i /></span>
-            </div>
-          </header>
+        <section className="societies-hero" style={{ '--societies-hero-image': `url(${heroImage})`, '--societies-mobile-hero-image': `url(${mobileHeroImage})` }}>
           <div className="societies-hero-copy">
             <h1>Societies</h1>
             <p>Together in Faith and Service</p>
@@ -134,8 +131,8 @@ const Societies = () => {
           )}
         </section>
       </main>
-      <Nav />
-    </>
+      <Footer />
+    </div>
   )
 }
 

@@ -134,7 +134,7 @@
   height: 95px;
   position: relative;
   overflow: hidden;
-  background: #e9d7bd;
+  background: linear-gradient(135deg, #f8ebd9, #e8d5bb);
 }
 
 .upcoming-activity-image::after {
@@ -145,17 +145,11 @@
   pointer-events: none;
 }
 
-.upcoming-activity-image img {
-  width: 100%;
+.activity-image-placeholder {
   height: 100%;
-  display: block;
-  object-fit: cover;
-  object-position: center;
-  transition: transform .2s ease;
-}
-
-.upcoming-activity-card:hover .upcoming-activity-image img {
-  transform: scale(1.035);
+  display: grid;
+  place-items: center;
+  color: #a7192a;
 }
 
 .upcoming-activity-image time {

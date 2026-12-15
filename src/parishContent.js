@@ -1,11 +1,11 @@
-import activitiesImage from './assets/bg-activities.png'
-import officeImage from './assets/bg-officehur.png'
-import bishopImage from './assets/bishop.png'
-import churchImage from './assets/church.png'
+import activitiesImage from './assets/homehero.png'
+import officeImage from './assets/gallery2.png'
+import bishopImage from './assets/gallery1.png'
+import churchImage from './assets/homehero.png'
 import choirImage from './assets/Festive Choir Singing in Church.png'
-import missalImage from './assets/missal.png'
-import prayerImage from './assets/pof.png'
-import priestImage from './assets/priest.png'
+import missalImage from './assets/gallery1.png'
+import prayerImage from './assets/logo.png'
+import priestImage from './assets/gallery2.png'
 
 export const societies = [
   {

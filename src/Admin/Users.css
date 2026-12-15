@@ -59,12 +59,148 @@
   box-shadow: 0 3px 7px rgba(130, 23, 36, .12);
   color: white;
   font-size: 13px;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .add-parishioner-button:hover,
 .management-search-button:hover {
   background: #741421;
+}
+
+.admin-role-panel {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+}
+
+.admin-role-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.admin-role-heading h2 {
+  margin: 0;
+  color: #8d1725;
+  font-family: var(--font-heading);
+  font-size: 18px;
+}
+
+.admin-role-heading p,
+.admin-role-empty {
+  margin: 4px 0 0;
+  color: #69616a;
+  font-size: 12px;
+}
+
+.admin-role-heading > span {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #fff1dc;
+  color: #8d1725;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-role-list {
+  display: grid;
+}
+
+.admin-role-row {
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid #f1dfd0;
+}
+
+.admin-role-row > span:first-child {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.admin-role-row strong {
+  overflow: hidden;
+  color: #30282b;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-role-row small {
+  overflow: hidden;
+  color: #766b6c;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-role-badge {
+  color: #566a42;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.admin-role-badge.admin,
+.admin-role-badge.super_admin {
+  color: #8d1725;
+  font-weight: 700;
+}
+
+.admin-role-row button {
+  padding: 7px 10px;
+  border: 1px solid #981725;
+  border-radius: 9px;
+  background: white;
+  color: #8d1725;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.admin-role-row button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.temporary-password-notice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #d4e0cf;
+  border-radius: 10px;
+  background: #f2f7ee;
+  color: #26372a;
+}
+
+.temporary-password-notice p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.temporary-password-notice code {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.temporary-password-notice button {
+  padding: 7px 10px;
+  border: 1px solid #9aaf91;
+  border-radius: 8px;
+  background: white;
+  color: #075321;
+  cursor: pointer;
 }
 
 .management-tabs {

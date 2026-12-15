@@ -1,0 +1,59 @@
+@media (min-width: 768px) {
+  .login-page,
+  .parishioner-page {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  .login-hero { width: 100%; }
+
+  .login-content {
+    width: min(100%, 1120px);
+    max-width: 1120px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .login-form {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 320px));
+    justify-content: center;
+    max-width: 700px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .login-options,
+  .login-submit,
+  .login-form > [role='status'] { grid-column: 1 / -1; }
+
+  .parishioner-form {
+    width: min(calc(100% - 48px), 1440px);
+    max-width: 1440px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 1100px) {
+  .login-form {
+    grid-template-columns: repeat(3, minmax(0, 300px));
+    max-width: 960px;
+  }
+
+  .parishioner-section:not(.compact-section) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 360px));
+    justify-content: start;
+    column-gap: 14px;
+  }
+
+  .parishioner-section:not(.compact-section) > legend,
+  .parishioner-section:not(.compact-section) > .family-members-list {
+    grid-column: 1 / -1;
+  }
+
+  .parishioner-section:not(.compact-section) > .profile-photo-picker { grid-row: span 2; }
+}

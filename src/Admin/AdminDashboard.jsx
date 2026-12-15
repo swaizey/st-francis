@@ -1,5 +1,8 @@
-import { useState } from 'react'
-import churchImage from '../assets/church.png'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { clearSession, getSession } from '../auth.js'
+import { loadAdminRecords } from './adminData.js'
+import churchImage from '../assets/homehero.png'
 import './AdminDashboard.css'
 import Users from './Users.jsx'
 import Societies from './Societies.jsx'
@@ -56,31 +59,44 @@ const navigation = [
   { label: 'Others', icon: 'settings', expandable: true },
 ]
 
-const registrations = [
-  { name: 'Chinedu Okafor', date: 'Dec 10, 2026' },
-  { name: 'Ngozi Eze', date: 'Dec 09, 2026' },
-  { name: 'Ikechukwu Uche', date: 'Dec 09, 2026' },
-  { name: 'Amaka Nwosu', date: 'Dec 08, 2026' },
-  { name: 'Emmanuel Dike', date: 'Dec 08, 2026' },
-]
+const rangeOptions = ['This Month', 'Last 3 Months', 'Last 6 Months']
 
-const events = [
-  { month: 'DEC', day: '14', title: 'Parish Retreat', time: '8:00 AM – 4:00 PM', place: 'Parish Hall' },
-  { month: 'DEC', day: '21', title: 'Carols Service', time: '6:00 PM – 9:00 PM', place: 'Church Auditorium' },
-  { month: 'DEC', day: '25', title: 'Christmas Mass', time: '9:00 AM – 12:00 PM', place: 'Main Church' },
-]
+function growthSeries(registrations, range) {
+  const now = new Date()
+  const bucketCount = range === 'This Month'
+    ? Math.ceil(new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() / 7)
+    : range === 'Last 3 Months' ? 3 : 6
+  const labels = Array.from({ length: bucketCount }, (_, index) => {
+    if (range === 'This Month') return `Week ${index + 1}`
+    const date = new Date(now.getFullYear(), now.getMonth() - bucketCount + index + 1, 1)
+    return date.toLocaleDateString(undefined, { month: 'short' })
+  })
+  const values = Array(bucketCount).fill(0)
 
-const ranges = {
-  'This Month': { values: [700, 1450, 1050, 1530], labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'] },
-  'Last 3 Months': { values: [900, 1180, 1320, 1530], labels: ['Oct', 'Nov', 'Dec', 'Jan'] },
-  'Last 6 Months': { values: [480, 760, 920, 1150], labels: ['Aug', 'Oct', 'Dec', 'Jan'] },
+  registrations.forEach((registration) => {
+    const createdAt = new Date(registration.createdAt)
+    if (Number.isNaN(createdAt.getTime())) return
+    let index
+    if (range === 'This Month') {
+      if (createdAt.getFullYear() !== now.getFullYear() || createdAt.getMonth() !== now.getMonth()) return
+      index = Math.floor((createdAt.getDate() - 1) / 7)
+    } else {
+      const monthOffset = (now.getFullYear() - createdAt.getFullYear()) * 12 + now.getMonth() - createdAt.getMonth()
+      if (monthOffset < 0 || monthOffset >= bucketCount) return
+      index = bucketCount - monthOffset - 1
+    }
+    values[index] += 1
+  })
+
+  return { values, labels }
 }
 
-function GrowthChart({ range }) {
-  const { values, labels } = ranges[range]
+function GrowthChart({ registrations, range }) {
+  const { values, labels } = growthSeries(registrations, range)
+  const maximum = Math.max(1, ...values)
   const points = values.map((value, index) => {
-    const x = 48 + index * 205
-    const y = 165 - (value / 2000) * 140
+    const x = 48 + (index * 615) / Math.max(1, values.length - 1)
+    const y = 165 - (value / maximum) * 140
     return { x, y }
   })
   const line = points.map(({ x, y }, index) => `${index === 0 ? 'M' : 'L'} ${x} ${y}`).join(' ')
@@ -97,7 +113,7 @@ function GrowthChart({ range }) {
       {[25, 60, 95, 130, 165].map((y, index) => (
         <g key={y}>
           <line x1="48" y1={y} x2="663" y2={y} className="chart-grid" />
-          <text x="30" y={y + 4} className="chart-y-label">{(2000 - index * 500).toLocaleString()}</text>
+          <text x="30" y={y + 4} className="chart-y-label">{Math.round(maximum * (1 - index / 4))}</text>
         </g>
       ))}
       {points.map(({ x }) => <line key={x} x1={x} y1="25" x2={x} y2="165" className="chart-grid chart-grid-vertical" />)}
@@ -114,6 +130,8 @@ function GrowthChart({ range }) {
 }
 
 function AdminDashboard() {
+  const navigate = useNavigate()
+  const session = getSession()
   const [range, setRange] = useState('This Month')
   const [activePage, setActivePage] = useState('Dashboard')
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
@@ -121,6 +139,50 @@ function AdminDashboard() {
   const [notice, setNotice] = useState('')
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [adminMenuOpen, setAdminMenuOpen] = useState(false)
+  const [dashboardRecords, setDashboardRecords] = useState({
+    parishioners: [],
+    societies: [],
+    activities: [],
+    announcements: [],
+  })
+  const [dashboardLoading, setDashboardLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      loadAdminRecords('parishioners', session.token),
+      loadAdminRecords('societies', session.token),
+      loadAdminRecords('activities', session.token),
+      loadAdminRecords('announcements', session.token),
+    ])
+      .then(([parishioners, societies, activities, announcements]) => {
+        if (active) setDashboardRecords({ parishioners, societies, activities, announcements })
+      })
+      .catch((error) => {
+        if (active) setNotice(error.message)
+      })
+      .finally(() => {
+        if (active) setDashboardLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [session.token])
+
+  const upcomingActivities = useMemo(() => dashboardRecords.activities
+    .filter((record) => {
+      const date = new Date(record.data.date || record.data.eventDate || '')
+      return !Number.isNaN(date.getTime()) && date >= new Date(new Date().toDateString())
+    })
+    .sort((a, b) => new Date(a.data.date || a.data.eventDate) - new Date(b.data.date || b.data.eventDate))
+    .slice(0, 3), [dashboardRecords.activities])
+  const recentRegistrations = useMemo(() => dashboardRecords.parishioners
+    .slice()
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .slice(0, 5), [dashboardRecords.parishioners])
+  const latestAnnouncement = useMemo(() => dashboardRecords.announcements
+    .slice()
+    .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))[0], [dashboardRecords.announcements])
 
   const selectPage = (label) => {
     setActivePage(label)
@@ -129,8 +191,9 @@ function AdminDashboard() {
     else setNotice(`${label} management is not connected yet.`)
   }
 
-  const handleQuickAction = (label) => {
-    setNotice(`${label} is not connected to a parish management workflow yet.`)
+  const goToPage = (label) => {
+    setActivePage(label)
+    setIsMobileMenuOpen(false)
   }
 
   return (
@@ -158,7 +221,13 @@ function AdminDashboard() {
             </button>
           ))}
         </nav>
-        <div className="admin-sidebar-art" style={{ backgroundImage: `linear-gradient(180deg, transparent 4%, #791722 100%), url(${churchImage})` }} aria-hidden="true" />
+        <div
+          className="admin-sidebar-art"
+          style={{
+            backgroundImage: `linear-gradient(180deg, rgba(121, 23, 34, .08) 0%, rgba(121, 23, 34, .2) 58%, rgba(121, 23, 34, .72) 100%), url(${churchImage})`,
+          }}
+          aria-hidden="true"
+        />
       </aside>
 
       <main className="admin-main">
@@ -179,7 +248,7 @@ function AdminDashboard() {
               <button
                 type="button"
                 className="topbar-icon-button notification-button"
-                aria-label="Notifications (3 unread)"
+                aria-label="Parish updates"
                 aria-expanded={notificationsOpen}
                 onClick={() => {
                   setNotificationsOpen((open) => !open)
@@ -191,9 +260,12 @@ function AdminDashboard() {
               </button>
               {notificationsOpen && (
                 <div className="admin-popover">
-                  <strong>Notifications</strong>
-                  <p>3 new parish updates</p>
-                  <p>Next event: Parish Retreat · Dec 14</p>
+                  <strong>Parish updates</strong>
+                  {upcomingActivities.length > 0 && (
+                    <p>Next activity: {upcomingActivities[0].data.title || upcomingActivities[0].data.name}</p>
+                  )}
+                  {latestAnnouncement && <p>Latest announcement: {latestAnnouncement.data.title}</p>}
+                  {upcomingActivities.length === 0 && !latestAnnouncement && <p>No parish updates yet.</p>}
                 </div>
               )}
             </div>
@@ -213,9 +285,17 @@ function AdminDashboard() {
               </button>
               {adminMenuOpen && (
                 <div className="admin-popover profile-popover">
-                  <strong>Parish Administrator</strong>
+                  <strong>{session?.user?.fullName || 'Parish Administrator'}</strong>
                   <button type="button" onClick={() => setNotice('Account settings are not connected yet.')}>Account settings</button>
-                  <button type="button" onClick={() => setNotice('Sign out is not connected yet.')}>Sign out</button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearSession()
+                      navigate('/admin/login', { replace: true })
+                    }}
+                  >
+                    Sign out
+                  </button>
                 </div>
               )}
             </div>
@@ -245,12 +325,12 @@ function AdminDashboard() {
           <div className="dashboard-heading">
             <div>
               <h1>Dashboard</h1>
-              <p>Welcome back, Admin!</p>
+              <p>Welcome back, {session?.user?.fullName || 'Admin'}!</p>
             </div>
             <label className="range-select">
               <Icon name="calendar" size={17} />
               <select aria-label="Dashboard date range" value={range} onChange={(event) => setRange(event.target.value)}>
-                {Object.keys(ranges).map((option) => <option key={option}>{option}</option>)}
+                {rangeOptions.map((option) => <option key={option}>{option}</option>)}
               </select>
               <Icon name="chevron" size={16} />
             </label>
@@ -258,10 +338,10 @@ function AdminDashboard() {
 
           <section className="stat-grid" aria-label="Parish summary">
             {[
-              { label: 'Total Parishioners', value: '2,480', icon: 'people', color: 'red' },
-              { label: 'Total Societies', value: '28', icon: 'people', color: 'green' },
-              { label: 'Upcoming Events', value: '12', icon: 'calendar', color: 'orange' },
-              { label: 'Announcements', value: '8', icon: 'megaphone', color: 'purple' },
+              { label: 'Total Parishioners', value: dashboardLoading ? '…' : dashboardRecords.parishioners.length.toLocaleString(), icon: 'people', color: 'red' },
+              { label: 'Total Societies', value: dashboardLoading ? '…' : dashboardRecords.societies.length.toLocaleString(), icon: 'people', color: 'green' },
+              { label: 'Upcoming Activities', value: dashboardLoading ? '…' : upcomingActivities.length.toLocaleString(), icon: 'calendar', color: 'orange' },
+              { label: 'Announcements', value: dashboardLoading ? '…' : dashboardRecords.announcements.length.toLocaleString(), icon: 'megaphone', color: 'purple' },
             ].map((stat) => (
               <article className={`stat-card ${stat.color}`} key={stat.label}>
                 <span className="stat-icon"><Icon name={stat.icon} size={26} /></span>
@@ -276,7 +356,7 @@ function AdminDashboard() {
               <div className="panel-heading growth-heading">
                 <div className="panel-title"><Icon name="chart" size={22} /><h2>Parish Growth Overview</h2></div>
                 <div className="chart-range-tabs" role="group" aria-label="Chart range">
-                  {Object.keys(ranges).map((option) => (
+                  {rangeOptions.map((option) => (
                     <button
                       type="button"
                       key={option}
@@ -289,7 +369,7 @@ function AdminDashboard() {
                   ))}
                 </div>
               </div>
-              <GrowthChart range={range} />
+              <GrowthChart registrations={dashboardRecords.parishioners} range={range} />
             </section>
 
             <section className="panel quick-actions-panel">
@@ -301,7 +381,19 @@ function AdminDashboard() {
                   { label: 'Post Announcement', icon: 'megaphone' },
                   { label: 'Upload Media', icon: 'image' },
                 ].map((action) => (
-                  <button type="button" key={action.label} onClick={() => handleQuickAction(action.label)}>
+                  <button
+                    type="button"
+                    key={action.label}
+                    onClick={() => goToPage(
+                      action.label === 'Add New Parishioner'
+                        ? 'Users and Parishioners'
+                        : action.label === 'Create Event'
+                          ? 'Parish Activities'
+                          : action.label === 'Post Announcement'
+                            ? 'Announcements and Events'
+                            : 'Media',
+                    )}
+                  >
                     <Icon name={action.icon} size={21} /><span>{action.label}</span>
                   </button>
                 ))}
@@ -316,14 +408,14 @@ function AdminDashboard() {
                 <button className="view-all-button" type="button" onClick={() => selectPage('Users and Parishioners')}>View All <Icon name="arrow" size={17} /></button>
               </div>
               <ul className="registration-list">
-                {registrations.map((person) => (
-                  <li key={person.name}>
+                {recentRegistrations.map((person) => (
+                  <li key={person.id}>
                     <span className="registration-avatar"><Icon name="user" size={17} /></span>
-                    <strong>{person.name}</strong>
-                    <time>{person.date}</time>
-                    <span className="status-pill"><Icon name="check" size={12} />Active</span>
+                    <strong>{person.data.fullName}</strong>
+                    <time>{new Date(person.createdAt).toLocaleDateString()}</time>
                   </li>
                 ))}
+                {!dashboardLoading && recentRegistrations.length === 0 && <li>No parishioners registered yet.</li>}
               </ul>
             </section>
 
@@ -333,26 +425,29 @@ function AdminDashboard() {
                 <button className="view-all-button" type="button" onClick={() => selectPage('Parish Activities')}>View All <Icon name="arrow" size={17} /></button>
               </div>
               <ul className="upcoming-list">
-                {events.map((event) => (
-                  <li key={event.title}>
-                    <time className="event-date-tile"><span>{event.month}</span><strong>{event.day}</strong></time>
+                {upcomingActivities.map((event) => {
+                  const date = new Date(event.data.date || event.data.eventDate)
+                  return (
+                  <li key={event.id}>
+                    <time className="event-date-tile"><span>{date.toLocaleDateString(undefined, { month: 'short' }).toUpperCase()}</span><strong>{date.getDate()}</strong></time>
                     <span className="event-accent" />
                     <div className="upcoming-event-copy">
-                      <strong>{event.title}</strong>
-                      <span>{event.time}</span>
-                      <span className="event-place"><span aria-hidden="true">⌖</span> {event.place}</span>
+                      <strong>{event.data.title || event.data.name}</strong>
+                      <span>{event.data.time || 'Time not provided'}</span>
+                      <span className="event-place"><span aria-hidden="true">⌖</span> {event.data.location || event.data.venue || 'Location not provided'}</span>
                     </div>
                   </li>
-                ))}
+                  )
+                })}
+                {!dashboardLoading && upcomingActivities.length === 0 && <li>No upcoming activities.</li>}
               </ul>
             </section>
 
             <section className="panel highlights-panel">
               <div className="panel-heading"><div className="panel-title"><Icon name="star" size={21} /><h2>Parish Highlights</h2></div></div>
-              <img src={churchImage} alt="St Francis parish church" />
-              <div className="highlight-dots" aria-label="Highlight 1 of 3">
-                <span className="active" /><span /><span />
-              </div>
+              {latestAnnouncement
+                ? <div className="dashboard-highlight-copy"><h3>{latestAnnouncement.data.title}</h3><p>{latestAnnouncement.data.description}</p></div>
+                : <p className="dashboard-highlight-copy">No parish announcements yet.</p>}
             </section>
           </div>
             </>

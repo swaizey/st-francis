@@ -1,0 +1,115 @@
+.site-footer {
+  background: #103e2b;
+  color: #fff;
+}
+
+.footer-main {
+  min-height: 180px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1.25fr .8fr;
+  align-items: start;
+  gap: 25px;
+  padding: 26px 5.5% 18px;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.footer-brand span {
+  display: flex;
+  flex-direction: column;
+  line-height: .95;
+}
+
+.footer-brand strong,
+.footer-brand em {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: #fff;
+}
+
+.footer-brand .parish-logo {
+  width: 74px;
+  height: 74px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  object-fit: contain;
+}
+
+.footer-brand strong { font-size: 20px; }
+.footer-brand em { font-size: 16px; }
+.footer-brand small {
+  margin-top: 9px;
+  color: #d6d7c8;
+  font-size: 10px;
+  font-style: italic;
+}
+
+.footer-links,
+.footer-contact,
+.footer-social {
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+}
+
+.footer-main h2 {
+  margin: 5px 0 10px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.footer-links a {
+  margin: 3px 0;
+}
+
+.footer-contact p {
+  margin: 4px 0;
+}
+
+.footer-contact a {
+  margin: 4px 0;
+}
+
+.footer-social div {
+  display: flex;
+  gap: 8px;
+}
+
+.footer-social span {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #103e2b;
+  font-weight: 700;
+}
+
+.footer-bottom {
+  min-height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 5.5%;
+  border-top: 1px solid rgba(255,255,255,.18);
+  font-size: 10px;
+}
+
+.footer-bottom em {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 16px;
+  color: #d9b568;
+}
+
+@media (max-width: 680px) {
+  .footer-main {
+    grid-template-columns: 1fr 1fr;
+  }
+}

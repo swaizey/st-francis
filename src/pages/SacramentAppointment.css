@@ -1,0 +1,73 @@
+.sacrament-booking-page {
+  min-height: 70vh;
+  padding: 34px 5% 70px;
+  background: #fffaf0;
+  color: #143522;
+}
+
+.sacrament-booking-back {
+  display: inline-block;
+  margin: 0 auto 18px;
+  color: #07552c;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sacrament-booking-card {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  padding: clamp(22px, 5vw, 42px);
+  border: 1px solid #eee3c5;
+  border-radius: 18px;
+  background: #fffdf7;
+  box-shadow: 0 10px 30px rgba(32, 61, 39, .08);
+}
+
+.sacrament-booking-card .mass-section-kicker { justify-content: flex-start; }
+.sacrament-booking-card .mass-section-kicker::before { display: none; }
+
+.sacrament-booking-card h1 {
+  margin: 7px 0 0;
+  color: #143522;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(30px, 5vw, 42px);
+}
+
+.sacrament-booking-intro { margin: 8px 0 24px; color: #586257; line-height: 1.55; }
+
+.sacrament-booking-form { display: grid; gap: 15px; }
+.sacrament-booking-form label { display: grid; gap: 7px; color: #27382b; font-size: 14px; font-weight: 600; }
+.sacrament-booking-form input,
+.sacrament-booking-form textarea {
+  width: 100%;
+  min-height: 47px;
+  padding: 11px 13px;
+  border: 1px solid #d9ddcf;
+  border-radius: 10px;
+  background: #fff;
+  color: #243329;
+  font: inherit;
+  font-weight: 400;
+}
+.sacrament-booking-form textarea { resize: vertical; }
+.sacrament-booking-form input:focus,
+.sacrament-booking-form textarea:focus { outline: 3px solid rgba(7, 85, 44, .14); border-color: #07552c; }
+.sacrament-booking-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sacrament-booking-form button {
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 24px;
+  background: #07552c;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sacrament-booking-form button:hover { background: #043e20; }
+.sacrament-booking-notice { margin: 0; color: #07552c; line-height: 1.5; }
+
+@media (max-width: 560px) {
+  .sacrament-booking-page { padding: 24px 4% 50px; }
+  .sacrament-booking-row { grid-template-columns: 1fr; }
+}

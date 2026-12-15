@@ -1,24 +1,7 @@
-import { useMemo, useState } from 'react'
-import missalImage from '../assets/missal.png'
-import rosaryImage from '../assets/pof.png'
-import choirImage from '../assets/Festive Choir Singing in Church.png'
-import bishopImage from '../assets/bishop.png'
+import { useEffect, useMemo, useState } from 'react'
+import { getSession } from '../auth.js'
+import { loadAdminRecords } from './adminData.js'
 import './Activity.css'
-
-const activities = [
-  { id: 1, title: 'Parish Retreat', date: 'Dec 14, 2026', month: 'December', time: '8:00 AM – 4:00 PM', location: 'Parish Hall', status: 'Upcoming', image: missalImage },
-  { id: 2, title: 'Rosary Procession', date: 'Dec 21, 2026', month: 'December', time: '6:00 PM – 7:00 PM', location: 'Church Grounds', status: 'Upcoming', image: rosaryImage },
-  { id: 3, title: 'Christmas Mass', date: 'Dec 25, 2026', month: 'December', time: '9:00 AM – 12:00 PM', location: 'Main Church', status: 'Upcoming', image: choirImage },
-  { id: 4, title: 'Healing Mass', date: 'Dec 28, 2026', month: 'December', time: '7:00 AM – 9:00 AM', location: 'Main Church', status: 'Ongoing', image: bishopImage },
-  { id: 5, title: 'Youth Day', date: 'Jan 10, 2027', month: 'January', time: '9:00 AM – 12:00 PM', location: 'Parish Hall', status: 'Planned', image: choirImage },
-  { id: 6, title: 'New Year Thanksgiving', date: 'Jan 01, 2027', month: 'January', time: '10:00 AM – 12:00 PM', location: 'Main Church', status: 'Upcoming', image: missalImage },
-  { id: 7, title: 'Parish Council Meeting', date: 'Nov 22, 2026', month: 'November', time: '2:00 PM – 4:00 PM', location: 'Parish Office', status: 'Completed', image: bishopImage },
-  { id: 8, title: 'All Saints Day Mass', date: 'Nov 01, 2026', month: 'November', time: '9:00 AM – 11:00 AM', location: 'Main Church', status: 'Completed', image: missalImage },
-  { id: 9, title: 'Harvest Thanksgiving', date: 'Oct 18, 2026', month: 'October', time: '8:00 AM – 12:00 PM', location: 'Main Church', status: 'Completed', image: choirImage },
-  { id: 10, title: 'Family Prayer Day', date: 'Oct 04, 2026', month: 'October', time: '3:00 PM – 5:00 PM', location: 'Parish Hall', status: 'Completed', image: rosaryImage },
-  { id: 11, title: 'Parish Cleanup', date: 'Sep 19, 2026', month: 'September', time: '7:00 AM – 10:00 AM', location: 'Church Grounds', status: 'Completed', image: bishopImage },
-  { id: 12, title: 'Catechist Formation', date: 'Sep 06, 2026', month: 'September', time: '1:00 PM – 3:00 PM', location: 'Parish Hall', status: 'Completed', image: missalImage },
-]
 
 const iconPaths = {
   calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18m4 4h.01M8 18h.01M12 14h.01M16 14h.01" /></>,
@@ -59,12 +42,47 @@ function exportCsv(rows) {
 }
 
 function Activity({ onNotice }) {
+  const session = getSession()
+  const [records, setRecords] = useState([])
+  const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState('All Status')
   const [monthFilter, setMonthFilter] = useState('All Months')
   const [page, setPage] = useState(1)
   const [upcomingStart, setUpcomingStart] = useState(0)
   const pageSize = 5
-  const months = useMemo(() => [...new Set(activities.map((activity) => activity.month))], [])
+  useEffect(() => {
+    let active = true
+    loadAdminRecords('activities', session.token)
+      .then((items) => {
+        if (active) setRecords(items)
+      })
+      .catch((error) => {
+        if (active) onNotice(error.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [onNotice, session.token])
+
+  const activities = useMemo(() => records.map(({ id, data }) => {
+    const rawDate = data.date || data.eventDate || ''
+    const parsedDate = new Date(rawDate)
+    const hasDate = rawDate && !Number.isNaN(parsedDate.getTime())
+    return {
+      id,
+      title: data.title || data.name || 'Untitled activity',
+      date: hasDate ? parsedDate.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) : 'Date not set',
+      dateValue: hasDate ? parsedDate.toISOString().slice(0, 10) : '',
+      month: hasDate ? parsedDate.toLocaleDateString('en-US', { month: 'long' }) : 'Date not set',
+      time: data.time || 'Time not provided',
+      location: data.location || data.venue || 'Location not provided',
+      status: data.status || (hasDate && parsedDate < new Date(new Date().toDateString()) ? 'Completed' : 'Upcoming'),
+    }
+  }), [records])
+  const months = useMemo(() => [...new Set(activities.map((activity) => activity.month))], [activities])
   const filteredActivities = activities.filter((activity) => (
     (statusFilter === 'All Status' || activity.status === statusFilter)
     && (monthFilter === 'All Months' || activity.month === monthFilter)
@@ -72,13 +90,15 @@ function Activity({ onNotice }) {
   const pageCount = Math.max(1, Math.ceil(filteredActivities.length / pageSize))
   const currentPage = Math.min(page, pageCount)
   const visibleActivities = filteredActivities.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-  const upcomingActivities = activities.filter((activity) => activity.status !== 'Completed')
+  const upcomingActivities = activities.filter((activity) => (
+    activity.status !== 'Completed' && activity.dateValue && activity.dateValue >= new Date().toISOString().slice(0, 10)
+  ))
   const upcomingVisible = upcomingActivities.slice(upcomingStart, upcomingStart + 4)
   const summary = [
-    { label: 'Total Activities', value: activities.length, icon: 'calendar', color: 'red' },
-    { label: 'Completed', value: 8, icon: 'check', color: 'green' },
-    { label: 'Upcoming', value: 3, icon: 'clock', color: 'orange' },
-    { label: 'Ongoing', value: 1, icon: 'people', color: 'purple' },
+    { label: 'Total Activities', value: loading ? '…' : activities.length, icon: 'calendar', color: 'red' },
+    { label: 'Completed', value: activities.filter((activity) => activity.status === 'Completed').length, icon: 'check', color: 'green' },
+    { label: 'Upcoming', value: upcomingActivities.length, icon: 'clock', color: 'orange' },
+    { label: 'Ongoing', value: activities.filter((activity) => activity.status === 'Ongoing').length, icon: 'people', color: 'purple' },
   ]
 
   const updateStatusFilter = (value) => {
@@ -141,7 +161,7 @@ function Activity({ onNotice }) {
               return (
                 <article className="upcoming-activity-card" key={activity.id}>
                   <div className="upcoming-activity-image">
-                    <img src={activity.image} alt="" />
+                    <span className="activity-image-placeholder"><ActivityIcon name="calendar" size={30} /></span>
                     <time><span>{month.replace(',', '').toUpperCase()}</span><strong>{day.replace(',', '')}</strong></time>
                   </div>
                   <div className="upcoming-activity-copy">
@@ -155,6 +175,7 @@ function Activity({ onNotice }) {
                 </article>
               )
             })}
+            {!loading && upcomingActivities.length === 0 && <p className="activity-empty">No upcoming activities.</p>}
           </div>
           <button
             className="activity-carousel-arrow next"
@@ -208,7 +229,9 @@ function Activity({ onNotice }) {
               </tr>
             </thead>
             <tbody>
-              {visibleActivities.map((activity, index) => (
+              {loading ? (
+                <tr><td className="activity-empty" colSpan={7}>Loading activities…</td></tr>
+              ) : visibleActivities.map((activity, index) => (
                 <tr key={activity.id}>
                   <td>{(currentPage - 1) * pageSize + index + 1}</td>
                   <td className="activity-table-name">{activity.title}</td>
@@ -225,7 +248,7 @@ function Activity({ onNotice }) {
                   </td>
                 </tr>
               ))}
-              {visibleActivities.length === 0 && (
+              {!loading && visibleActivities.length === 0 && (
                 <tr><td className="activity-empty" colSpan={7}>No activities match these filters.</td></tr>
               )}
             </tbody>
