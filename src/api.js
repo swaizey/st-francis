@@ -1,11 +1,15 @@
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 
+export function apiUrl(path) {
+  return `${API_BASE_URL}${path}`
+}
+
 export async function apiRequest(path, { method = 'GET', body, token } = {}) {
   const headers = {}
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(apiUrl(path), {
     method,
     headers,
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -31,7 +35,7 @@ export async function apiUpload(path, file, category, token) {
   const query = new URLSearchParams({ filename: file.name, category })
   const headers = { 'Content-Type': file.type || 'application/octet-stream' }
   if (token) headers.Authorization = `Bearer ${token}`
-  const response = await fetch(`${API_BASE_URL}${path}?${query}`, {
+  const response = await fetch(`${apiUrl(path)}?${query}`, {
     method: 'POST',
     headers,
     body: file,
@@ -48,7 +52,7 @@ export async function apiUpload(path, file, category, token) {
 
 export async function apiBlob(path, token) {
   const headers = token ? { Authorization: `Bearer ${token}` } : {}
-  const response = await fetch(`${API_BASE_URL}${path}`, { headers })
+  const response = await fetch(apiUrl(path), { headers })
   if (!response.ok) {
     let message = 'The file could not be loaded.'
     try {

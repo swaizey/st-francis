@@ -303,6 +303,13 @@
 .about-team-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:50%; background:#e8f0e4; color:#075321; }
 .about-team-icon svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .about-team-card h3 { margin:0; color:#193a22; font-family:'Playfair Display',Georgia,serif; font-size:14px; line-height:1.2; }
+.about-team-image { width:68px; height:68px; border:2px solid #dfe7d8; border-radius:50%; object-fit:cover; }
+.about-team-role { margin:0; color:#07552c; font-size:11px; font-weight:700; }
+.about-team-position,.about-team-phone { margin:0; color:#526155; font-size:11px; line-height:1.35; overflow-wrap:anywhere; }
+.about-team-phone { color:#07552c; text-decoration:none; }
+.about-team-phone[href]:hover { text-decoration:underline; }
+.about-team-feedback { margin:8px 0; color:#526155; font-size:13px; }
+.about-team-feedback.is-error { color:#a7192a; }
 @media(max-width:680px) {
  .about-team-section { margin:8px auto 14px; padding:8px 4% 0; }
  .about-team-grid,.about-church-leaders .about-team-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }

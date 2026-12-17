@@ -32,4 +32,4 @@
 .mobile-profile-link:focus-visible { outline:3px solid #d8b356; outline-offset:2px; }
 .mobile-nav-quote { min-height:118px; display:flex; align-items:flex-end; margin-top:12px; padding:16px 18px; border-radius:16px; background:linear-gradient(105deg,rgba(0,55,29,.91),rgba(4,73,39,.76)),var(--menu-hero-image) center 48% / cover no-repeat; color:#fffaf0; }
 .mobile-nav-quote p { max-width:330px; margin:0; font-family:'Playfair Display',Georgia,serif; font-size:15px; font-style:italic; font-weight:600; line-height:1.4; }
-@media(max-width:680px) { .mobile-nav-toggle { display:block; } }
+@media(max-width:900px) { .mobile-nav-toggle { display:block; } }
