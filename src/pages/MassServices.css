@@ -133,6 +133,13 @@
   stroke-linejoin: round;
 }
 
+.mass-time-card > .mass-time-icon-image {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 5px;
+  object-fit: contain;
+}
+
 .mass-time-card h3 {
   margin: 0 0 5px;
   font-family: 'Playfair Display', Georgia, serif;

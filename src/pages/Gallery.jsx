@@ -7,25 +7,27 @@ import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import './GalleryPage.css'
 
-const categories = ['All', 'Church Life', 'Liturgical Celebrations', 'Events', 'Community Outreach']
-
 const Gallery = () => {
   const [activeCategory, setActiveCategory] = useState('All')
-  const [galleryState, setGalleryState] = useState({ items: [], loading: true, error: '' })
+  const [galleryState, setGalleryState] = useState({ items: [], categories: [], loading: true, error: '' })
   useEffect(() => {
     let active = true
     apiRequest('/api/v1/gallery')
       .then((result) => {
         if (!Array.isArray(result.media)) throw new Error('The server returned an invalid gallery response.')
-        if (active) setGalleryState({ items: result.media, loading: false, error: '' })
+        if (!Array.isArray(result.categories) || result.categories.some((category) => typeof category !== 'string')) {
+          throw new Error('The server returned an invalid gallery category list.')
+        }
+        if (active) setGalleryState({ items: result.media, categories: result.categories, loading: false, error: '' })
       })
       .catch((error) => {
-        if (active) setGalleryState({ items: [], loading: false, error: error.message })
+        if (active) setGalleryState({ items: [], categories: [], loading: false, error: error.message })
       })
     return () => {
       active = false
     }
   }, [])
+  const categories = ['All', ...galleryState.categories]
   const visibleUploads = galleryState.items.filter((item) => (
     activeCategory === 'All' || item.category === activeCategory
   ))

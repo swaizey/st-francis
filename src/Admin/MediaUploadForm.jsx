@@ -1,19 +1,45 @@
-import { useState } from 'react'
-import { apiUpload } from '../api.js'
+import { useEffect, useState } from 'react'
+import { apiRequest, apiUpload } from '../api.js'
 import './MediaUploadForm.css'
 
-const galleryCategories = [
-  'Church Life',
-  'Liturgical Celebrations',
-  'Events',
-  'Community Outreach',
-]
 const maximumFileSize = 20 * 1024 * 1024
+const otherCategoryValue = '__other__'
 
 function MediaUploadForm({ token, onClose, onUploaded }) {
+  const [galleryCategories, setGalleryCategories] = useState([])
+  const [category, setCategory] = useState('Church Life')
+  const [categoryLoading, setCategoryLoading] = useState(true)
   const [selectedFiles, setSelectedFiles] = useState([])
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    apiRequest('/api/v1/gallery/categories')
+      .then((result) => {
+        if (!Array.isArray(result.categories) || result.categories.some((item) => typeof item !== 'string')) {
+          throw new Error('The server returned an invalid gallery category list.')
+        }
+        if (active) {
+          setGalleryCategories(result.categories)
+          setCategory(result.categories.includes('Church Life')
+            ? 'Church Life'
+            : result.categories[0] || otherCategoryValue)
+        }
+      })
+      .catch((categoryError) => {
+        if (active) {
+          setCategory(otherCategoryValue)
+          setError(`Gallery categories could not be loaded: ${categoryError.message}`)
+        }
+      })
+      .finally(() => {
+        if (active) setCategoryLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -23,9 +49,19 @@ function MediaUploadForm({ token, onClose, onUploaded }) {
     const files = fileInput?.files ? Array.from(fileInput.files) : []
     const title = String(formData.get('title') || '').trim()
     const description = String(formData.get('description') || '').trim()
-    const category = String(formData.get('category') || 'Church Life')
+    const selectedCategory = category === otherCategoryValue
+      ? String(formData.get('customCategory') || '').trim()
+      : category
     const eventDate = String(formData.get('eventDate') || '')
 
+    if (!selectedCategory) {
+      setError('Enter a category name.')
+      return
+    }
+    if (selectedCategory.length > 80) {
+      setError('Gallery categories must be 80 characters or fewer.')
+      return
+    }
     if (!files.length) {
       setError('Select at least one image to upload.')
       return
@@ -41,7 +77,7 @@ function MediaUploadForm({ token, onClose, onUploaded }) {
     const uploadedItems = []
     for (const file of files) {
       try {
-        const uploaded = await apiUpload('/api/v1/media', file, category, token, {
+        const uploaded = await apiUpload('/api/v1/media', file, selectedCategory, token, {
           title,
           description,
           eventDate,
@@ -91,9 +127,20 @@ function MediaUploadForm({ token, onClose, onUploaded }) {
           <div className="media-upload-form-row">
             <label>
               Gallery category
-              <select name="category" defaultValue="Church Life">
+              <select value={category} onChange={(event) => setCategory(event.target.value)} disabled={categoryLoading}>
                 {galleryCategories.map((category) => <option key={category}>{category}</option>)}
+                <option value={otherCategoryValue}>Other</option>
               </select>
+              {category === otherCategoryValue && (
+                <input
+                  name="customCategory"
+                  type="text"
+                  maxLength="80"
+                  placeholder="Enter a category"
+                  aria-label="New gallery category"
+                  required
+                />
+              )}
             </label>
             <label>
               Event date <span>(optional)</span>
@@ -121,7 +168,7 @@ function MediaUploadForm({ token, onClose, onUploaded }) {
           {error && <p className="media-upload-error" role="alert">{error}</p>}
           <footer>
             <button type="button" disabled={uploading} onClick={onClose}>Cancel</button>
-            <button type="submit" disabled={uploading}>
+            <button type="submit" disabled={uploading || categoryLoading}>
               {uploading ? 'Uploading…' : selectedFiles.length ? `Upload ${selectedFiles.length} image${selectedFiles.length === 1 ? '' : 's'}` : 'Upload images'}
             </button>
           </footer>

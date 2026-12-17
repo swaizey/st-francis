@@ -73,6 +73,34 @@
   text-transform: uppercase;
 }
 
+.admin-mass-schedule-card-heading > span img,
+.mass-schedule-icon-preview img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.mass-schedule-icon-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.mass-schedule-icon-preview {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e8d8ca;
+  border-radius: 9px;
+  background: #fff8ef;
+  color: #8d1725;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
 .admin-mass-schedule-card-heading h2 {
   margin: 0;
   color: #292536;
@@ -205,6 +233,10 @@
   color: #302d37;
   font: inherit;
   font-weight: 400;
+}
+
+.mass-schedule-icon-field select {
+  flex: 1;
 }
 
 .mass-schedule-modal textarea {
