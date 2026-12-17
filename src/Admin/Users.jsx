@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiRequest, apiUrl } from '../api.js'
 import { authGet, getSession } from '../auth.js'
-import { loadAdminRecords } from './adminData.js'
+import { loadAdminFamilies, loadAdminRecords } from './adminData.js'
 import RecordEditorModal from './RecordEditorModal.jsx'
 import './Users.css'
 
@@ -29,6 +29,7 @@ function UsersIcon({ name, size = 20 }) {
 
 const managementTabs = [
   { label: 'Parishioners', icon: 'people' },
+  { label: 'Families', icon: 'people' },
   { label: 'Pastoral Team', icon: 'star' },
   { label: 'Users', icon: 'user' },
 ]
@@ -79,14 +80,15 @@ const pastoralTeamFields = [
   { name: 'imageId', label: 'Portrait image', type: 'image', wide: true },
 ]
 
-function Users({ onNotice }) {
+function Users({ onNotice, initialTab = 'Parishioners' }) {
   const session = getSession()
   const isSuperAdmin = session?.user?.role === 'super_admin'
-  const [activeTab, setActiveTab] = useState('Parishioners')
+  const [activeTab, setActiveTab] = useState(initialTab)
   const [search, setSearch] = useState('')
   const [societyFilter, setSocietyFilter] = useState('All Societies')
   const [accounts, setAccounts] = useState([])
   const [parishionerRecords, setParishionerRecords] = useState([])
+  const [familyRecords, setFamilyRecords] = useState([])
   const [teamRecords, setTeamRecords] = useState([])
   const [recordsLoading, setRecordsLoading] = useState(true)
   const [accountsLoading, setAccountsLoading] = useState(isSuperAdmin)
@@ -113,11 +115,13 @@ function Users({ onNotice }) {
     Promise.all([
       loadAdminRecords('parishioners', session?.token),
       loadAdminRecords('users', session?.token),
+      loadAdminFamilies(session?.token),
     ])
-      .then(([parishioners, teamMembers]) => {
+      .then(([parishioners, teamMembers, families]) => {
         if (active) {
           setParishionerRecords(parishioners)
           setTeamRecords(teamMembers)
+          setFamilyRecords(families)
         }
       })
       .catch((error) => {
@@ -160,6 +164,11 @@ function Users({ onNotice }) {
     maritalStatus: data.maritalStatus || '',
     address: data.houseAddress || '',
   })), [parishionerRecords])
+  const familyRows = useMemo(() => familyRecords.map((family) => ({
+    ...family,
+    memberCount: family.members.length,
+    date: family.createdAt ? new Date(family.createdAt).toLocaleDateString() : '',
+  })), [familyRecords])
   const pastoralTeam = useMemo(() => teamRecords.map(({ id, data }) => ({
     id,
     name: data.fullName || data.name || 'Unnamed team member',
@@ -179,17 +188,30 @@ function Users({ onNotice }) {
     createdAt: account.createdAt ? new Date(account.createdAt).toLocaleDateString() : '',
   })), [accounts])
   const parishionerSocieties = useMemo(() => [...new Set(parishionerRows.flatMap((person) => person.society.split(', ').filter(Boolean)))], [parishionerRows])
-  const sourceRows = activeTab === 'Parishioners' ? parishionerRows : activeTab === 'Pastoral Team' ? pastoralTeam : accountRows
+  const sourceRows = activeTab === 'Parishioners'
+    ? parishionerRows
+    : activeTab === 'Families'
+      ? familyRows
+      : activeTab === 'Pastoral Team'
+        ? pastoralTeam
+        : accountRows
   const visibleTabs = isSuperAdmin ? managementTabs : managementTabs.filter((tab) => tab.label !== 'Users')
   const rows = sourceRows.filter((row) => {
-    const searchText = `${row.name} ${row.email || ''} ${row.phone} ${row.role || ''} ${row.position || ''} ${row.familyName || ''}`.toLowerCase()
+    const memberSearch = row.members?.map((member) => `${member.name} ${member.relationship}`).join(' ') || ''
+    const searchText = `${row.name || ''} ${row.familyName || ''} ${row.email || ''} ${row.phone || ''} ${row.role || ''} ${row.position || ''} ${memberSearch}`.toLowerCase()
     return (
       searchText.includes(search.trim().toLowerCase())
       && (activeTab !== 'Parishioners' || societyFilter === 'All Societies' || row.society.split(', ').includes(societyFilter))
     )
   })
   const columns = tableColumns[activeTab]
-  const titleSingular = activeTab === 'Parishioners' ? 'parishioner' : activeTab === 'Pastoral Team' ? 'team member' : 'user'
+  const titleSingular = activeTab === 'Parishioners'
+    ? 'parishioner'
+    : activeTab === 'Families'
+      ? 'family'
+      : activeTab === 'Pastoral Team'
+        ? 'team member'
+        : 'user'
   const editTeamMember = (member) => {
     const record = teamRecords.find((item) => item.id === member.id)
     if (!record) {
@@ -264,7 +286,7 @@ function Users({ onNotice }) {
           <UsersIcon name="people" size={40} />
           <div>
             <h1>Users &amp; Parishioners</h1>
-            <p>Manage parishioners and pastoral team</p>
+            <p>Manage parishioners, families and pastoral team</p>
           </div>
         </div>
         {activeTab === 'Pastoral Team' ? (
@@ -273,11 +295,11 @@ function Users({ onNotice }) {
               <UsersIcon name="add" size={19} /> Add Team Member
             </button>
           )
-        ) : (
+        ) : activeTab === 'Parishioners' ? (
           <Link className="add-parishioner-button" to="/parishioner-registration">
             <UsersIcon name="add" size={19} /> Add Parishioner
           </Link>
-        )}
+        ) : null}
       </div>
 
       <div className="management-tabs" role="tablist" aria-label="People management sections">
@@ -337,6 +359,8 @@ function Users({ onNotice }) {
               placeholder={
                 activeTab === 'Parishioners'
                   ? 'Search by name, phone or family...'
+                  : activeTab === 'Families'
+                    ? 'Search by family or member name...'
                   : activeTab === 'Pastoral Team'
                     ? 'Search by name, phone or position...'
                     : 'Search by name, email or phone...'
@@ -360,7 +384,36 @@ function Users({ onNotice }) {
           </button>
         </div>
 
-        {activeTab === 'Parishioners' ? (
+        {activeTab === 'Families' ? (
+          <div className="family-card-grid">
+            {recordsLoading ? (
+              <p className="management-empty">Loading families…</p>
+            ) : rows.map((family) => (
+              <article className="family-card" key={family.id}>
+                <header>
+                  <span className="family-card-icon"><UsersIcon name="people" size={21} /></span>
+                  <div>
+                    <h2>{family.familyName}</h2>
+                    <p>{family.memberCount} {family.memberCount === 1 ? 'member' : 'members'}</p>
+                  </div>
+                </header>
+                <ul>
+                  {family.members.map((member, index) => (
+                    <li key={`${family.id}-${member.name}-${member.relationship}-${index}`}>
+                      <strong>{member.name}</strong>
+                      <span>{member.relationship}</span>
+                    </li>
+                  ))}
+                  {family.members.length === 0 && <li className="family-card-empty">No family members listed.</li>}
+                </ul>
+                <small>Registered {family.date || 'date not available'}</small>
+              </article>
+            ))}
+            {!recordsLoading && rows.length === 0 && (
+              <p className="management-empty">No families match this search.</p>
+            )}
+          </div>
+        ) : activeTab === 'Parishioners' ? (
           <div className="parishioner-card-grid">
             {recordsLoading ? (
               <p className="management-empty">Loading parishioners…</p>

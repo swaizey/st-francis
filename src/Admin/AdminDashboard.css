@@ -109,10 +109,10 @@
 }
 
 .admin-sidebar-art {
-  min-height: 170px;
-  flex: 1;
+  min-height: 150px;
+  flex: 0 0 40vh;
   margin-top: auto;
-  background-position: 80% center;
+  background-position: center center;
   background-repeat: no-repeat;
   background-size: cover;
   opacity: 1;
@@ -596,6 +596,56 @@
   display: grid;
   grid-template-columns: 1.2fr 1.12fr .82fr;
   gap: 13px;
+}
+
+.dashboard-families-panel {
+  margin-top: 13px;
+}
+
+.dashboard-family-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 9px;
+  padding: 0 14px 14px;
+}
+
+.dashboard-family-card {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  padding: 11px 12px;
+  border: 1px solid #f1dfd0;
+  border-radius: 11px;
+  background: linear-gradient(115deg, #fff8ef, #fffdf9);
+}
+
+.dashboard-family-card strong {
+  overflow: hidden;
+  color: #3b2020;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-family-card > span {
+  color: #8d1725;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.dashboard-family-card p,
+.dashboard-families-empty {
+  margin: 0;
+  color: #766465;
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-families-empty {
+  grid-column: 1 / -1;
+  padding: 5px 0;
 }
 
 .dashboard-lower-grid > .panel {

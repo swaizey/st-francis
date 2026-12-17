@@ -27,10 +27,27 @@ export function loadAdminMedia(token) {
   return loadPages('/api/v1/media', 'media', token)
 }
 
-export async function loadAdminFamilyCount(token) {
-  const result = await apiRequest('/api/v1/parishioners/families/count', { token })
-  if (!Number.isSafeInteger(result?.total) || result.total < 0) {
-    throw new Error('The server returned an invalid family count.')
+export async function loadAdminFamilies(token, options = {}) {
+  const { limit, offset } = options
+  if (limit === undefined && offset === undefined) {
+    return loadPages('/api/v1/parishioners/families', 'families', token)
   }
-  return result.total
+
+  const query = new URLSearchParams()
+  if (limit !== undefined) query.set('limit', String(limit))
+  if (offset !== undefined) query.set('offset', String(offset))
+  const result = await apiRequest(`/api/v1/parishioners/families?${query}`, { token })
+  if (
+    !Array.isArray(result?.families)
+    || !Number.isSafeInteger(result?.total)
+    || result.total < 0
+    || result.families.some((family) => (
+      typeof family?.id !== 'string'
+      || typeof family.familyName !== 'string'
+      || !Array.isArray(family.members)
+    ))
+  ) {
+    throw new Error('The server returned an invalid family list.')
+  }
+  return result
 }
