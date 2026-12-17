@@ -4,6 +4,7 @@ import { apiRequest, apiUrl } from '../api.js'
 import { authGet, getSession } from '../auth.js'
 import { loadAdminFamilies, loadAdminRecords } from './adminData.js'
 import RecordEditorModal from './RecordEditorModal.jsx'
+import { downloadReportImages, printReport } from './reportExport.js'
 import './Users.css'
 
 const iconPaths = {
@@ -212,6 +213,58 @@ function Users({ onNotice, initialTab = 'Parishioners' }) {
       : activeTab === 'Pastoral Team'
         ? 'team member'
         : 'user'
+  const exportPeopleReport = (format) => {
+    const isFamilies = activeTab === 'Families'
+    const report = isFamilies
+      ? {
+          title: 'Parish Families',
+          filename: 'parish-families',
+          columns: [
+            { label: 'Family Name', weight: 1.2 },
+            { label: 'Members', weight: 2 },
+            { label: 'Member Count', weight: .7 },
+            { label: 'Registered', weight: .8 },
+          ],
+          rows: familyRows.map((family) => [
+            family.familyName,
+            family.members.map((member) => `${member.name} (${member.relationship})`).join('\n') || 'No family members listed',
+            family.memberCount,
+            family.date || 'Date not available',
+          ]),
+        }
+      : {
+          title: 'Parishioners',
+          filename: 'parishioners',
+          columns: [
+            { label: 'Full Name', weight: 1.2 },
+            { label: 'Phone', weight: 1 },
+            { label: 'Family Name', weight: 1.1 },
+            { label: 'Societies', weight: 1.3 },
+            { label: 'State / LGA', weight: 1.2 },
+            { label: 'Registration Date', weight: 1 },
+          ],
+          rows: parishionerRows.map((person) => [
+            person.name,
+            person.phone,
+            person.familyName || 'Not listed',
+            person.society || 'None listed',
+            person.origin || 'Not listed',
+            person.date || 'Date not available',
+          ]),
+        }
+
+    try {
+      if (format === 'pdf') {
+        printReport(report)
+        onNotice(`Print-ready ${report.title.toLowerCase()} opened. Choose Save as PDF in the print dialog.`)
+      } else {
+        const pages = downloadReportImages(report)
+        onNotice(`${report.title} exported as ${pages} image page${pages === 1 ? '' : 's'}.`)
+      }
+    } catch (error) {
+      onNotice(`Could not export ${report.title.toLowerCase()}: ${error.message}`)
+    }
+  }
   const editTeamMember = (member) => {
     const record = teamRecords.find((item) => item.id === member.id)
     if (!record) {
@@ -382,6 +435,12 @@ function Users({ onNotice, initialTab = 'Parishioners' }) {
           <button className="management-search-button" type="button" onClick={() => setSearch(search.trim())}>
             <UsersIcon name="search" size={18} />Search
           </button>
+          {(activeTab === 'Parishioners' || activeTab === 'Families') && (
+            <div className="management-report-actions" aria-label={`${activeTab} exports`}>
+              <button type="button" disabled={recordsLoading} onClick={() => exportPeopleReport('pdf')}>Export PDF</button>
+              <button type="button" disabled={recordsLoading} onClick={() => exportPeopleReport('image')}>Export Images</button>
+            </div>
+          )}
         </div>
 
         {activeTab === 'Families' ? (

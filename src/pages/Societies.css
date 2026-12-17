@@ -144,6 +144,15 @@
   gap: 18px;
 }
 
+.societies-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 18px;
+  color: #536052;
+  font-size: 14px;
+  text-align: center;
+}
+
 .society-card {
   min-width: 0;
   display: block;
@@ -189,6 +198,9 @@
   border-radius: 50%;
   background: #812c36;
   color: #fff8e4;
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
   transform: translateX(-50%);
 }
 

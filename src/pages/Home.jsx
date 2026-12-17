@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import useUpcomingEvents from '../hooks/useUpcomingEvents.js'
 import heroImage from '../assets/homehero.png'
 import mobileHeroImage from '../assets/homeheromobile.png'
 import galleryImage from '../assets/gallery1.png'
@@ -9,7 +10,18 @@ import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import './Home.css'
 
+const getEventDateParts = (value) => {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return { month: '', day: '--' }
+  return {
+    month: new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(date).toUpperCase(),
+    day: new Intl.DateTimeFormat('en', { day: '2-digit', timeZone: 'UTC' }).format(date),
+  }
+}
+
 const Home = () => {
+  const { events, loading, error } = useUpcomingEvents()
+
   return (
     <div className="app-shell">
       <SiteHeader activePage="home" />
@@ -51,12 +63,25 @@ const Home = () => {
         <section className="events-section" aria-labelledby="events-title">
           <h2 id="events-title">UPCOMING EVENTS</h2>
           <div className="event-list">
-            <article><time><span>DEC</span><strong>25</strong></time><div><h3>Christmas Mass</h3><p>9:00 AM – 12:00 PM</p></div></article>
-            <article><time><span>DEC</span><strong>28</strong></time><div><h3>Parish Retreat</h3><p>9:00 AM – 4:00 PM</p></div></article>
-            <article><time><span>JAN</span><strong>01</strong></time><div><h3>Solemnity of Mary</h3><p>7:00 AM – 10:00 AM</p></div></article>
-            <article><time><span>JAN</span><strong>06</strong></time><div><h3>Epiphany Mass</h3><p>9:00 AM – 12:00 PM</p></div></article>
+            {loading && <p className="event-list-message" role="status">Loading upcoming events…</p>}
+            {!loading && error && <p className="event-list-message" role="alert">Upcoming events could not be loaded: {error}</p>}
+            {!loading && !error && events.slice(0, 4).map((event) => {
+              const { month, day } = getEventDateParts(event.date)
+              return (
+                <article key={event.id}>
+                  <Link className="home-event-link" to={`/events/${encodeURIComponent(event.id)}`}>
+                    <time dateTime={event.date}><span>{month}</span><strong>{day}</strong></time>
+                    <span className="home-event-copy">
+                      <h3>{event.title}</h3>
+                      <p>{[event.time, event.location].filter(Boolean).join(' · ') || 'Details to be announced'}</p>
+                    </span>
+                  </Link>
+                </article>
+              )
+            })}
+            {!loading && !error && events.length === 0 && <p className="event-list-message">No upcoming events have been scheduled.</p>}
           </div>
-          <Link className="events-button" to="/news-events">View All Events →</Link>
+          <Link className="events-button" to="/news-events#upcoming-events">View All Events →</Link>
         </section>
       </main>
 

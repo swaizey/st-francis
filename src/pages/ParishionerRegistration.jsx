@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiRequest, apiUpload } from '../api.js'
-import { societies as parishSocieties } from '../parishContent.js'
+import usePublicSocieties from '../hooks/usePublicSocieties.js'
 import './ParishionerRegistration.css'
 import './AccountWideLayouts.css'
 
@@ -54,6 +54,7 @@ const FormIcon = ({ name }) => {
 }
 
 const ParishionerRegistration = () => {
+  const { societies: parishSocieties, loading: loadingSocieties, error: societiesError } = usePublicSocieties()
   const [maritalStatus, setMaritalStatus] = useState('Single')
   const [familyMembers, setFamilyMembers] = useState([])
   const [familyName, setFamilyName] = useState('')
@@ -62,8 +63,6 @@ const ParishionerRegistration = () => {
   const [createNewFamily, setCreateNewFamily] = useState(false)
   const [familyLookup, setFamilyLookup] = useState({ status: 'idle', message: '' })
   const [phone, setPhone] = useState('')
-  const [phoneCheck, setPhoneCheck] = useState({ status: 'idle', message: '' })
-  const phoneCheckRequest = useRef(0)
   const [profileImage, setProfileImage] = useState(null)
   const [profilePreview, setProfilePreview] = useState('')
   const [sacramentCertificates, setSacramentCertificates] = useState({})
@@ -89,7 +88,16 @@ const ParishionerRegistration = () => {
           method: 'POST',
           body: { familyName: name },
         })
-        if (!Array.isArray(result?.families)) throw new Error('The server returned an invalid family list.')
+        if (
+          !Array.isArray(result?.families)
+          || result.families.some((family) => (
+            typeof family?.familyName !== 'string'
+            || !Array.isArray(family.members)
+            || family.members.some((member) => typeof member?.name !== 'string')
+          ))
+        ) {
+          throw new Error('The server returned an invalid family list.')
+        }
         if (active) {
           setExistingFamilies(result.families)
           setFamilyLookup({ status: 'loaded', message: '' })
@@ -107,36 +115,6 @@ const ParishionerRegistration = () => {
       clearTimeout(timeout)
     }
   }, [familyName])
-
-  const checkPhone = async (value) => {
-    const requestId = ++phoneCheckRequest.current
-    if (!String(value || '').trim()) {
-      const result = { status: 'error', message: 'Enter a phone number to check.' }
-      setPhoneCheck(result)
-      return result
-    }
-
-    setPhoneCheck({ status: 'checking', message: 'Checking phone number…' })
-    try {
-      const result = await apiRequest('/api/v1/parishioners/check-phone', {
-        method: 'POST',
-        body: { phone: value },
-      })
-      if (typeof result?.available !== 'boolean') throw new Error('The server returned an invalid phone check.')
-      const status = result.available ? 'available' : 'taken'
-      const checkResult = {
-        status,
-        message: result.available ? 'This phone number is available.' : 'This phone number is already registered.',
-        available: result.available,
-      }
-      if (requestId === phoneCheckRequest.current) setPhoneCheck(checkResult)
-      return checkResult
-    } catch (error) {
-      const checkResult = { status: 'error', message: error.message }
-      if (requestId === phoneCheckRequest.current) setPhoneCheck(checkResult)
-      return checkResult
-    }
-  }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -168,8 +146,10 @@ const ParishionerRegistration = () => {
     setSubmitting(true)
 
     try {
-      const phoneResult = await checkPhone(formData.get('phone'))
-      if (!phoneResult.available) throw new Error(phoneResult.message)
+      await apiRequest('/api/v1/parishioners/register', {
+        method: 'POST',
+        body: { phone: formData.get('phone'), checkPhoneOnly: true },
+      })
       const profileMedia = profileImage
         ? await apiUpload('/api/v1/parishioners/upload', profileImage, 'Parishioner Profile')
         : null
@@ -185,7 +165,7 @@ const ParishionerRegistration = () => {
           fullName: formData.get('fullName'),
           phone: formData.get('phone'),
           familyName: formData.get('familyName'),
-          familyId: selectedFamily?.id || null,
+          selectedFamilyMembers: selectedFamily?.members.map((member) => member.name) ?? null,
           houseAddress: formData.get('houseAddress'),
           stateOfOrigin: formData.get('stateOfOrigin'),
           localGovernmentArea: formData.get('localGovernmentArea'),
@@ -212,7 +192,6 @@ const ParishionerRegistration = () => {
       setCreateNewFamily(false)
       setFamilyLookup({ status: 'idle', message: '' })
       setPhone('')
-      setPhoneCheck({ status: 'idle', message: '' })
       setProfileImage(null)
       setSacramentCertificates({})
       setSelectedSacraments([])
@@ -276,33 +255,19 @@ const ParishionerRegistration = () => {
             <input name="fullName" type="text" autoComplete="name" placeholder="Full Name" required />
           </label>
 
-          <div className="phone-check-control">
-            <label className="parishioner-field">
-              <span className="parishioner-field-icon"><FormIcon name="phone" /></span>
-              <span className="visually-hidden">Phone</span>
-              <input
-                name="phone"
-                type="tel"
-                autoComplete="tel"
-                placeholder="Phone"
-                value={phone}
-                onChange={(event) => {
-                  phoneCheckRequest.current += 1
-                  setPhone(event.target.value)
-                  setPhoneCheck({ status: 'idle', message: '' })
-                }}
-                required
-              />
-            </label>
-            <button type="button" onClick={() => { void checkPhone(phone) }} disabled={!phone.trim() || phoneCheck.status === 'checking'}>
-              {phoneCheck.status === 'checking' ? 'Checking…' : 'Check phone'}
-            </button>
-            {phoneCheck.message && (
-              <p className={`phone-check-message ${phoneCheck.status}`} role={phoneCheck.status === 'taken' || phoneCheck.status === 'error' ? 'alert' : 'status'}>
-                {phoneCheck.message}
-              </p>
-            )}
-          </div>
+          <label className="parishioner-field">
+            <span className="parishioner-field-icon"><FormIcon name="phone" /></span>
+            <span className="visually-hidden">Phone</span>
+            <input
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="Phone"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              required
+            />
+          </label>
 
           <label className="parishioner-field">
             <span className="parishioner-field-icon"><FormIcon name="home" /></span>
@@ -380,12 +345,12 @@ const ParishionerRegistration = () => {
           {existingFamilies.length > 0 && (
             <div className="existing-family-options" aria-label="Existing families with this name">
               <p>Select the matching family and its members, or explicitly create a separate family with the same name.</p>
-              {existingFamilies.map((family) => (
+              {existingFamilies.map((family, index) => (
                 <button
-                  className={`existing-family-option${selectedFamily?.id === family.id ? ' selected' : ''}`}
-                  key={family.id}
+                  className={`existing-family-option${selectedFamily === family ? ' selected' : ''}`}
+                  key={`${family.familyName}-${index}`}
                   type="button"
-                  aria-pressed={selectedFamily?.id === family.id}
+                  aria-pressed={selectedFamily === family}
                   onClick={() => {
                     setSelectedFamily(family)
                     setCreateNewFamily(false)
@@ -394,7 +359,7 @@ const ParishionerRegistration = () => {
                   <strong>{family.familyName}</strong>
                   <span>
                     {family.members.length
-                      ? family.members.map((member) => `${member.name} (${member.relationship})`).join(', ')
+                      ? family.members.map((member) => member.name).join(', ')
                       : 'No family members listed'}
                   </span>
                 </button>
@@ -511,6 +476,8 @@ const ParishionerRegistration = () => {
           <legend><span className="parishioner-section-icon"><FormIcon name="family" /></span><span>Society Membership</span></legend>
           <p className="parishioner-registration-note">Select any parish societies this parishioner belongs to.</p>
           <div className="sacrament-options">
+            {loadingSocieties && <p className="parishioner-registration-note" role="status">Loading societies…</p>}
+            {!loadingSocieties && societiesError && <p className="parishioner-registration-note" role="alert">Societies could not be loaded: {societiesError}</p>}
             {parishSocieties.map((society) => {
               const selected = selectedSocieties.includes(society.name)
               return (
@@ -525,10 +492,13 @@ const ParishionerRegistration = () => {
                     />
                     {society.name}
                   </span>
-                  <small>{society.tagline}</small>
+                  <small>{society.tagline || society.category}</small>
                 </label>
               )
             })}
+            {!loadingSocieties && !societiesError && parishSocieties.length === 0 && (
+              <p className="parishioner-registration-note">There are no active societies available to select.</p>
+            )}
           </div>
         </fieldset>
 

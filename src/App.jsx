@@ -57,6 +57,7 @@ function App() {
       <Route path="/announcements" element={<Announcement />} />
       <Route path="/gallery" element={<Gallery />} />
       <Route path="/societies" element={<Societies />} />
+      <Route path="/events/:id" element={<ContentDetail type="event" />} />
       <Route path="/societies/:id" element={<ContentDetail type="society" />} />
       <Route path="/gallery/:id" element={<ContentDetail type="gallery" />} />
       <Route path="/announcements/:id" element={<ContentDetail type="announcement" />} />
