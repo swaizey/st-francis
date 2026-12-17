@@ -69,7 +69,7 @@
 
 .societies-toolbar {
   display: grid;
-  grid-template-columns: minmax(230px, 1fr) minmax(135px, 160px) 118px 120px;
+  grid-template-columns: minmax(230px, 1fr) minmax(135px, 160px) 118px minmax(235px, 280px);
   align-items: center;
   gap: 12px;
   padding: 12px;
@@ -151,6 +151,23 @@
   color: #fff;
   font-size: 13px;
   cursor: pointer;
+}
+
+.societies-export-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.societies-export-actions .societies-export-button {
+  gap: 4px;
+  padding: 0 7px;
+  font-size: 11px;
+}
+
+.societies-export-actions .societies-export-button:disabled {
+  opacity: .55;
+  cursor: wait;
 }
 
 .societies-filter-button.selected {
@@ -586,7 +603,7 @@
 
 @media (max-width: 900px) {
   .societies-toolbar {
-    grid-template-columns: minmax(0, 1fr) minmax(145px, .7fr) 110px 110px;
+    grid-template-columns: minmax(0, 1fr) minmax(145px, .7fr) 110px minmax(235px, 280px);
     gap: 8px;
     padding: 10px;
   }
@@ -622,6 +639,10 @@
 
   .societies-toolbar {
     grid-template-columns: minmax(0, 1fr) minmax(125px, .6fr);
+  }
+
+  .societies-export-actions {
+    grid-column: 1 / -1;
   }
 
   .society-card-grid {

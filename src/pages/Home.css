@@ -265,6 +265,32 @@
   text-align: left;
 }
 
+.home-event-link {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-event-link:focus-visible {
+  outline: 2px solid #d7a84c;
+  outline-offset: 3px;
+}
+
+.home-event-copy {
+  min-width: 0;
+}
+
+.event-list .event-list-message {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #fff;
+  font-size: 13px;
+}
+
 .event-list time {
   width: 48px;
   height: 58px;

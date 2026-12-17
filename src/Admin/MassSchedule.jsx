@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { apiRequest } from '../api.js'
 import { getSession } from '../auth.js'
+import { massScheduleIconImages, massScheduleIconOptions } from '../massScheduleIcons.js'
 import './MassSchedule.css'
-
-const icons = ['sun', 'calendar', 'cross', 'star']
 
 function MassScheduleEditor({ schedule, token, displayOrder, onClose, onSaved }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [selectedIcon, setSelectedIcon] = useState(schedule?.icon || 'calendar')
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -58,9 +58,18 @@ function MassScheduleEditor({ schedule, token, displayOrder, onClose, onSaved })
           <div className="mass-schedule-form-row">
             <label>
               Icon
-              <select name="icon" defaultValue={schedule?.icon || 'calendar'}>
-                {icons.map((icon) => <option key={icon} value={icon}>{icon}</option>)}
-              </select>
+              <div className="mass-schedule-icon-field">
+                <select name="icon" value={selectedIcon} onChange={(event) => setSelectedIcon(event.target.value)}>
+                  {massScheduleIconOptions.map((icon) => (
+                    <option key={icon.value} value={icon.value}>{icon.label}</option>
+                  ))}
+                </select>
+                <span className="mass-schedule-icon-preview">
+                  {massScheduleIconImages[selectedIcon]
+                    ? <img src={massScheduleIconImages[selectedIcon]} alt="" />
+                    : selectedIcon}
+                </span>
+              </div>
             </label>
             <label>
               Display order
@@ -152,7 +161,11 @@ function MassSchedule({ onNotice }) {
         {!loading && !error && schedules.map((schedule) => (
           <article className="admin-mass-schedule-card" key={schedule.id}>
             <div className="admin-mass-schedule-card-heading">
-              <span>{schedule.icon}</span>
+              <span>
+                {massScheduleIconImages[schedule.icon]
+                  ? <img src={massScheduleIconImages[schedule.icon]} alt="" />
+                  : schedule.icon}
+              </span>
               <div><h2>{schedule.title}</h2><small>Order {schedule.displayOrder}</small></div>
             </div>
             <p>{schedule.schedule}</p>

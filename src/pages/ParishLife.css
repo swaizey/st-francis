@@ -98,7 +98,7 @@
 .parish-highlight-grid {
   max-width: 1220px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 0 auto;
 }
@@ -115,42 +115,21 @@
   text-align: center;
 }
 
-.parish-highlight-card > img {
+.parish-highlight-art {
   width: 100%;
   height: clamp(88px, 11vw, 120px);
-  display: block;
-  object-fit: cover;
-  object-position: center;
-}
-
-.parish-highlight-icon {
-  width: 46px;
-  height: 46px;
   display: grid;
   place-items: center;
-  position: absolute;
-  top: clamp(65px, 8.5vw, 97px);
-  left: 50%;
-  border: 3px solid #fffaf0;
-  border-radius: 50%;
-  background: var(--life-green);
-  color: #fff;
-  transform: translateX(-50%);
-}
-
-.parish-highlight-icon svg {
-  width: 25px;
-  height: 25px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  background: linear-gradient(135deg, #07552c, #6c8c59);
+  color: #fffaf0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(28px, 4vw, 43px);
+  font-weight: 700;
 }
 
 .parish-highlight-copy {
   min-height: 97px;
-  padding: 24px 8px 10px;
+  padding: 12px 10px 10px;
 }
 
 .parish-highlight-copy h3 {
@@ -172,61 +151,31 @@
   font-size: 10px;
 }
 
+.parish-life-message {
+  grid-column: 1 / -1;
+  margin: 8px;
+  color: var(--life-ink);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.parish-life-message[role="alert"] {
+  color: #a7192a;
+}
+
 .parish-life-details {
   max-width: 1220px;
   display: grid;
-  grid-template-columns: 1.08fr .92fr;
-  align-items: center;
-  gap: 20px;
+  grid-template-columns: 1fr;
   margin: 0 auto;
   padding: 0 2.5% 18px;
 }
 
-.societies-feature {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-
-.societies-feature > img {
-  width: 100%;
-  height: 190px;
-  display: block;
-  border-radius: 12px;
-  object-fit: cover;
-  object-position: 36% center;
-}
-
-.societies-feature > div {
-  min-width: 0;
-}
-
-.societies-feature h2,
 .parish-upcoming h2 {
   margin: 0;
   font-family: 'Playfair Display', Georgia, serif;
   font-size: clamp(18px, 2.2vw, 25px);
-}
-
-.societies-feature p {
-  margin: 8px 0 12px;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.societies-feature > div > a {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 13px;
-  border-radius: 22px;
-  background: var(--life-green);
-  color: #fff;
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 11px;
-  white-space: nowrap;
 }
 
 .parish-upcoming {
@@ -267,6 +216,10 @@
 .parish-event-list {
   display: grid;
   gap: 6px;
+}
+
+.parish-event-list .parish-life-message {
+  margin: 6px 0;
 }
 
 .parish-event-row {
@@ -374,12 +327,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .parish-highlight-card > img {
+  .parish-highlight-art {
     height: 100px;
-  }
-
-  .parish-highlight-icon {
-    top: 76px;
   }
 
   .parish-highlight-copy {
@@ -401,9 +350,6 @@
     padding: 0 3% 18px;
   }
 
-  .societies-feature > img {
-    height: 180px;
-  }
 }
 
 @media (max-width: 520px) {
@@ -442,26 +388,13 @@
     text-align: left;
   }
 
-  .parish-highlight-card > img {
+  .parish-highlight-art {
     width: 92px;
     height: 100%;
     min-height: 82px;
     grid-column: 1;
     grid-row: 1;
-  }
-
-  .parish-highlight-icon {
-    width: 38px;
-    height: 38px;
-    top: 50%;
-    left: 92px;
-    border-width: 2px;
-    transform: translate(-50%, -50%);
-  }
-
-  .parish-highlight-icon svg {
-    width: 21px;
-    height: 21px;
+    font-size: 24px;
   }
 
   .parish-highlight-copy {
@@ -484,19 +417,6 @@
 
   .parish-highlight-copy b {
     font-size: 9px;
-  }
-
-  .societies-feature {
-    grid-template-columns: 42% 1fr;
-    gap: 12px;
-  }
-
-  .societies-feature > img {
-    height: 170px;
-  }
-
-  .societies-feature p {
-    font-size: 11px;
   }
 
   .parish-life-cta {

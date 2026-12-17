@@ -12,7 +12,7 @@
 }
 
 .admin-sidebar {
-  width: 240px;
+  width: 260px;
   min-height: 100vh;
   position: fixed;
   inset: 0 auto 0 0;
@@ -109,18 +109,21 @@
 }
 
 .admin-sidebar-art {
-  min-height: 150px;
-  flex: 0 0 40vh;
-  margin-top: auto;
-  background-position: center center;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  height: 100%;
+  pointer-events: none;
+  background-position: center 58%;
   background-repeat: no-repeat;
   background-size: cover;
-  opacity: 1;
 }
 
 .admin-main {
   min-height: 100vh;
-  margin-left: 240px;
+  margin-left: 260px;
   transition: margin-left .22s ease;
 }
 
@@ -931,7 +934,7 @@
 
 @media (max-width: 760px) {
   .admin-sidebar {
-    width: 250px;
+    width: 260px;
     transform: translateX(-100%);
   }
 
@@ -941,7 +944,7 @@
   }
 
   .sidebar-collapsed .admin-sidebar {
-    width: 250px;
+    width: 260px;
   }
 
   .sidebar-collapsed .admin-brand h2,

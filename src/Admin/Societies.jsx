@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { getSession } from '../auth.js'
 import { loadAdminRecords } from './adminData.js'
 import RecordEditorModal from './RecordEditorModal.jsx'
+import { downloadReportImages, printReport } from './reportExport.js'
 import './societies.css'
 
 const iconPaths = {
@@ -136,6 +137,43 @@ function Societies({ onNotice }) {
   const lastItem = Math.min(currentPage * pageSize, filteredSocieties.length)
   const totalMembers = parishioners.filter(({ data }) => Array.isArray(data.societies) && data.societies.length > 0).length
 
+  const exportSocietyReport = (format) => {
+    const report = {
+      title: 'Parish Societies',
+      filename: 'parish-societies',
+      columns: [
+        { label: 'Society', weight: 1.1 },
+        { label: 'Category', weight: .8 },
+        { label: 'Description', weight: 1.6 },
+        { label: 'Executives', weight: 1.5 },
+        { label: 'Members', weight: .6 },
+        { label: 'Status', weight: .7 },
+      ],
+      rows: societyRows.map((society) => [
+        society.name,
+        society.category,
+        society.description || 'No description provided',
+        society.executives.map((executive) => (
+          `${executive.role || 'Role not set'}: ${executive.name || 'Name not set'}${executive.phone ? ` (${executive.phone})` : ''}`
+        )).join('\n') || 'No executives assigned',
+        society.members,
+        society.status,
+      ]),
+    }
+
+    try {
+      if (format === 'pdf') {
+        printReport(report)
+        onNotice('Print-ready societies report opened. Choose Save as PDF in the print dialog.')
+      } else {
+        const pages = downloadReportImages(report)
+        onNotice(`Societies exported as ${pages} image page${pages === 1 ? '' : 's'}.`)
+      }
+    } catch (error) {
+      onNotice(`Could not export societies: ${error.message}`)
+    }
+  }
+
   const updateSearch = (value) => {
     setSearch(value)
     setPage(1)
@@ -223,9 +261,13 @@ function Societies({ onNotice }) {
               </label>
             )}
           </div>
-          <button className="societies-export-button" type="button" onClick={() => exportCsv(filteredSocieties)}>
-            <SocietyIcon name="download" size={18} />Export
-          </button>
+          <div className="societies-export-actions" aria-label="Export all societies">
+            <button className="societies-export-button" type="button" onClick={() => exportCsv(filteredSocieties)}>
+              <SocietyIcon name="download" size={18} />CSV
+            </button>
+            <button className="societies-export-button" type="button" disabled={loading} onClick={() => exportSocietyReport('pdf')}>PDF</button>
+            <button className="societies-export-button" type="button" disabled={loading} onClick={() => exportSocietyReport('image')}>Images</button>
+          </div>
         </div>
 
         <div className="society-card-grid">

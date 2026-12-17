@@ -7,6 +7,7 @@ import baptismImage from '../assets/baptism.png'
 import marriageImage from '../assets/marriage.png'
 import reconciliationImage from '../assets/reconciliation.png'
 import anointingImage from '../assets/annointingofsick.png'
+import { massScheduleIconImages } from '../massScheduleIcons.js'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import './MassServices.css'
@@ -75,7 +76,9 @@ const MassServices = () => {
         <div className="mass-time-grid">
           {scheduleState.schedules.map((mass) => (
             <article className="mass-time-card" key={mass.title}>
-              <Icon name={mass.icon} />
+              {massScheduleIconImages[mass.icon]
+                ? <img className="mass-time-icon-image" src={massScheduleIconImages[mass.icon]} alt="" />
+                : <Icon name={mass.icon} />}
               <h3>{mass.title}</h3>
               <p className="mass-time-schedule">{mass.schedule}</p>
             </article>

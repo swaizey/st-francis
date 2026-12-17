@@ -119,12 +119,12 @@ const AnnouncementsHomeStyle = () => {
           </section>
 
           <section className="upcoming-news-events" id="upcoming-events" aria-labelledby="upcoming-events-title">
-            <header className="news-section-heading"><h2 id="upcoming-events-title">Upcoming Events</h2><Link to="/news-events">View Calendar <span aria-hidden="true">→</span></Link></header>
+            <header className="news-section-heading"><h2 id="upcoming-events-title">Upcoming Events</h2><Link to="/news-events#upcoming-events">View Calendar <span aria-hidden="true">→</span></Link></header>
             <div className="news-event-list">
               {loadingEvents && <p className="announcement-home-empty" role="status">Loading upcoming events…</p>}
               {!loadingEvents && eventsError && <p className="announcement-home-empty" role="alert">Upcoming events could not be loaded: {eventsError}</p>}
               {upcomingEvents.map((event) => (
-                <Link to="/news-events" className="news-event-card" key={event.id}>
+                <Link to={`/events/${encodeURIComponent(event.id)}`} className="news-event-card" key={event.id}>
                   <time dateTime={event.date}><span>{new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(new Date(`${event.date}T00:00:00Z`)).toUpperCase()}</span><strong>{new Intl.DateTimeFormat('en', { day: '2-digit', timeZone: 'UTC' }).format(new Date(`${event.date}T00:00:00Z`))}</strong></time>
                   <span className="news-event-copy"><strong>{event.title}</strong><small>{[event.time, event.location].filter(Boolean).join(' · ') || 'Time to be announced'}</small></span>
                   <span className="news-event-calendar" aria-hidden="true"><Icon name="calendar" size={19} /></span>
@@ -137,7 +137,7 @@ const AnnouncementsHomeStyle = () => {
 
         <section className="news-events-quote" style={{ '--news-quote-image': `url(${eventImage})` }}>
           <p>“The Lord has done great things for us;<br />we are filled with joy.”</p>
-          <Link to="/news-events">View More Events <span aria-hidden="true">→</span></Link>
+          <Link to="/news-events#upcoming-events">View More Events <span aria-hidden="true">→</span></Link>
         </section>
 
         <section className="announcement-home-submit" id="announcement-form" aria-labelledby="announcement-home-submit-title">

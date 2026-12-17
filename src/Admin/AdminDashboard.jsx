@@ -243,7 +243,7 @@ function AdminDashboard() {
         <div
           className="admin-sidebar-art"
           style={{
-            backgroundImage: `linear-gradient(to top, rgba(121, 23, 34, .72) 0%, rgba(121, 23, 34, .35) 58%, rgba(121, 23, 34, .08) 100%), url(${mobileHeroImage})`,
+            backgroundImage: `linear-gradient(to top, rgba(121, 23, 34, .9) 0%, rgba(121, 23, 34, .72) 62%, rgba(121, 23, 34, .2) 100%), url(${mobileHeroImage})`,
           }}
           aria-hidden="true"
         />

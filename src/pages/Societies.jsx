@@ -1,43 +1,26 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import usePublicSocieties from '../hooks/usePublicSocieties.js'
 import heroImage from '../assets/homehero.png'
 import mobileHeroImage from '../assets/homeheromobile.png'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
-import { societies } from '../parishContent.js'
 import './Societies.css'
 
-const categories = ['All Societies', 'Men', 'Women', 'Youth', 'Others']
-
-const SocietySymbol = ({ name }) => {
-  const drawings = {
-    cross: <><path d="M12 3v18M6 9h12" /><circle cx="12" cy="12" r="10" /></>,
-    women: <><circle cx="12" cy="8" r="3" /><path d="M6 20v-1a6 6 0 0 1 12 0v1" /><circle cx="5" cy="11" r="2" /><circle cx="19" cy="11" r="2" /></>,
-    people: <><circle cx="8" cy="8" r="3" /><circle cx="16" cy="8" r="3" /><path d="M2 20v-1a6 6 0 0 1 12 0v1m-2-1a6 6 0 0 1 10 0v1" /></>,
-    children: <><circle cx="8" cy="7" r="2.5" /><circle cx="16" cy="7" r="2.5" /><path d="M3 19v-1a5 5 0 0 1 10 0v1m-2-1a5 5 0 0 1 10 0v1M12 11v4m-2-2h4" /></>,
-    prayer: <><path d="M8 3v7m4-8v8m4-7v6m4-3v7a8 8 0 0 1-8 8h-1a8 8 0 0 1-7-4l-2-4a2 2 0 0 1 3-2l3 2V3a2 2 0 0 1 4 0" /></>,
-  }
-
-  return (
-    <svg
-      className="society-symbol"
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {drawings[name]}
-    </svg>
-  )
-}
+const SocietyMark = () => (
+  <svg className="society-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="8" cy="8" r="3" />
+    <circle cx="16" cy="8" r="3" />
+    <path d="M2 20v-1a6 6 0 0 1 12 0v1m-2-1a6 6 0 0 1 12 0v1" />
+  </svg>
+)
 
 const Societies = () => {
+  const { societies, loading, error } = usePublicSocieties()
   const [activeCategory, setActiveCategory] = useState('All Societies')
   const [joinOpen, setJoinOpen] = useState(false)
   const [joinMessage, setJoinMessage] = useState('')
+  const categories = ['All Societies', ...new Set(societies.map((society) => society.category).filter(Boolean))]
   const visibleSocieties = societies.filter((society) => (
     activeCategory === 'All Societies' || society.category === activeCategory
   ))
@@ -73,25 +56,30 @@ const Societies = () => {
         </div>
 
         <section className="society-grid" aria-label="Parish societies">
+          {loading && <p className="societies-empty" role="status">Loading societies…</p>}
+          {!loading && error && <p className="societies-empty" role="alert">Societies could not be loaded: {error}</p>}
           {visibleSocieties.map((society) => (
             <Link className="society-card" key={society.id} to={`/societies/${society.id}`}>
               <div className="society-card-photo">
-                <img src={society.image} alt="" loading="lazy" />
+                <img src={heroImage} alt="" loading="lazy" />
               </div>
               <span className="society-card-badge">
-                <SocietySymbol name={society.symbol} />
+                {society.logo || society.name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 3).toUpperCase()}
               </span>
               <div className="society-card-copy">
                 <h2>{society.name}</h2>
-                <p>{society.tagline}</p>
+                <p>{society.tagline || society.category}</p>
                 <span className="society-card-arrow" aria-hidden="true">›</span>
               </div>
             </Link>
           ))}
+          {!loading && !error && visibleSocieties.length === 0 && (
+            <p className="societies-empty">No active societies are available in this category.</p>
+          )}
         </section>
 
         <section className={`join-society ${joinOpen ? 'is-open' : ''}`}>
-          <span className="join-society-symbol"><SocietySymbol name="people" /></span>
+          <span className="join-society-symbol"><SocietyMark /></span>
           <div className="join-society-copy">
             <h2>Join a Society</h2>
             <p>Be part of a vibrant parish community</p>
@@ -118,7 +106,7 @@ const Societies = () => {
                 Society
                 <select name="society" defaultValue="" required>
                   <option value="" disabled>Select a society</option>
-                  {societies.map((society) => <option key={society.name}>{society.name}</option>)}
+                  {societies.map((society) => <option key={society.id}>{society.name}</option>)}
                 </select>
               </label>
               <label>
