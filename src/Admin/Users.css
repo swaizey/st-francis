@@ -312,6 +312,97 @@
   padding: 12px;
 }
 
+.family-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  align-items: start;
+  gap: 12px;
+  padding: 12px;
+}
+
+.family-card {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #f1dfd0;
+  border-radius: 14px;
+  background: #fffdf9;
+}
+
+.family-card > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.family-card-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff0e2;
+  color: #971827;
+}
+
+.family-card h2 {
+  margin: 0;
+  color: #30282b;
+  font-family: var(--font-heading);
+  font-size: 16px;
+}
+
+.family-card header p,
+.family-card > small {
+  margin: 3px 0 0;
+  color: #766b6c;
+  font-size: 11px;
+}
+
+.family-card ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.family-card li {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #f3ece5;
+  font-size: 12px;
+}
+
+.family-card li strong {
+  overflow: hidden;
+  color: #342d31;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.family-card li span {
+  flex: 0 0 auto;
+  color: #766b6c;
+  font-size: 10px;
+}
+
+.family-card li.family-card-empty {
+  color: #766b6c;
+  font-size: 11px;
+}
+
+.family-card-grid > .management-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 .parishioner-card {
   min-width: 0;
   display: grid;

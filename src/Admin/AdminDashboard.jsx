@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { clearSession, getSession } from '../auth.js'
-import { loadAdminFamilyCount, loadAdminRecords } from './adminData.js'
-import churchImage from '../assets/homehero.png'
+import { loadAdminFamilies, loadAdminRecords } from './adminData.js'
+import mobileHeroImage from '../assets/homeheromobile.png'
 import './AdminDashboard.css'
 import Users from './Users.jsx'
 import Societies from './Societies.jsx'
@@ -140,6 +140,7 @@ function AdminDashboard() {
   const session = getSession()
   const [range, setRange] = useState('This Month')
   const [activePage, setActivePage] = useState('Dashboard')
+  const [usersInitialTab, setUsersInitialTab] = useState('Parishioners')
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [notice, setNotice] = useState('')
@@ -151,6 +152,7 @@ function AdminDashboard() {
     activities: [],
     announcements: [],
     familyCount: 0,
+    families: [],
   })
   const [dashboardLoading, setDashboardLoading] = useState(true)
 
@@ -161,10 +163,17 @@ function AdminDashboard() {
       loadAdminRecords('societies', session.token),
       loadAdminRecords('activities', session.token),
       loadAdminRecords('announcements', session.token),
-      loadAdminFamilyCount(session.token),
+      loadAdminFamilies(session.token, { limit: 5 }),
     ])
-      .then(([parishioners, societies, activities, announcements, familyCount]) => {
-        if (active) setDashboardRecords({ parishioners, societies, activities, announcements, familyCount })
+      .then(([parishioners, societies, activities, announcements, familyPage]) => {
+        if (active) setDashboardRecords({
+          parishioners,
+          societies,
+          activities,
+          announcements,
+          familyCount: familyPage.total,
+          families: familyPage.families,
+        })
       })
       .catch((error) => {
         if (active) setNotice(error.message)
@@ -193,13 +202,15 @@ function AdminDashboard() {
     .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))[0], [dashboardRecords.announcements])
 
   const selectPage = (label) => {
+    if (label === 'Users and Parishioners') setUsersInitialTab('Parishioners')
     setActivePage(label)
     setIsMobileMenuOpen(false)
     if (label === 'Dashboard' || label === 'Users and Parishioners' || label === 'Societies' || label === 'Parish Activities' || label === 'Announcements and Events' || label === 'Mass Schedule' || label === 'Contact Messages' || label === 'Media') setNotice('')
     else setNotice(`${label} management is not connected yet.`)
   }
 
-  const goToPage = (label) => {
+  const goToPage = (label, initialTab) => {
+    if (label === 'Users and Parishioners') setUsersInitialTab(initialTab || 'Parishioners')
     setActivePage(label)
     setIsMobileMenuOpen(false)
   }
@@ -232,7 +243,7 @@ function AdminDashboard() {
         <div
           className="admin-sidebar-art"
           style={{
-            backgroundImage: `linear-gradient(180deg, rgba(121, 23, 34, .08) 0%, rgba(121, 23, 34, .2) 58%, rgba(121, 23, 34, .72) 100%), url(${churchImage})`,
+            backgroundImage: `linear-gradient(to top, rgba(121, 23, 34, .72) 0%, rgba(121, 23, 34, .35) 58%, rgba(121, 23, 34, .08) 100%), url(${mobileHeroImage})`,
           }}
           aria-hidden="true"
         />
@@ -319,7 +330,7 @@ function AdminDashboard() {
           )}
 
           {activePage === 'Users and Parishioners' ? (
-            <Users onNotice={setNotice} />
+            <Users onNotice={setNotice} initialTab={usersInitialTab} />
           ) : activePage === 'Societies' ? (
             <Societies onNotice={setNotice} />
           ) : activePage === 'Parish Activities' ? (
@@ -394,6 +405,7 @@ function AdminDashboard() {
               <div className="quick-actions-list">
                 {[
                   { label: 'Add New Parishioner', icon: 'plusPerson' },
+                  { label: 'Manage Families', icon: 'people' },
                   { label: 'Create Event', icon: 'eventAdd' },
                   { label: 'Post Announcement', icon: 'megaphone' },
                   { label: 'Upload Media', icon: 'image' },
@@ -401,15 +413,21 @@ function AdminDashboard() {
                   <button
                     type="button"
                     key={action.label}
-                    onClick={() => goToPage(
-                      action.label === 'Add New Parishioner'
-                        ? 'Users and Parishioners'
-                        : action.label === 'Create Event'
-                          ? 'Parish Activities'
-                          : action.label === 'Post Announcement'
-                            ? 'Announcements and Events'
-                            : 'Media',
-                    )}
+                    onClick={() => {
+                      if (action.label === 'Manage Families') {
+                        goToPage('Users and Parishioners', 'Families')
+                        return
+                      }
+                      goToPage(
+                        action.label === 'Add New Parishioner'
+                          ? 'Users and Parishioners'
+                          : action.label === 'Create Event'
+                            ? 'Parish Activities'
+                            : action.label === 'Post Announcement'
+                              ? 'Announcements and Events'
+                              : 'Media',
+                      )
+                    }}
                   >
                     <Icon name={action.icon} size={21} /><span>{action.label}</span>
                   </button>
@@ -467,6 +485,36 @@ function AdminDashboard() {
                 : <p className="dashboard-highlight-copy">No parish announcements yet.</p>}
             </section>
           </div>
+
+          <section className="panel dashboard-families-panel">
+            <div className="panel-heading">
+              <div className="panel-title"><Icon name="people" size={21} /><h2>Recent Families</h2></div>
+              <button
+                className="view-all-button"
+                type="button"
+                onClick={() => goToPage('Users and Parishioners', 'Families')}
+              >
+                View All <Icon name="arrow" size={17} />
+              </button>
+            </div>
+            <div className="dashboard-family-list">
+              {dashboardRecords.families.map((family) => (
+                <article className="dashboard-family-card" key={family.id}>
+                  <strong>{family.familyName}</strong>
+                  <span>{family.members.length} {family.members.length === 1 ? 'member' : 'members'}</span>
+                  <p>
+                    {family.members.slice(0, 3).map((member) => member.name).join(', ')
+                      || 'No family members listed'}
+                    {family.members.length > 3 ? ` +${family.members.length - 3} more` : ''}
+                  </p>
+                </article>
+              ))}
+              {!dashboardLoading && dashboardRecords.families.length === 0 && (
+                <p className="dashboard-families-empty">No families registered yet.</p>
+              )}
+              {dashboardLoading && <p className="dashboard-families-empty">Loading families…</p>}
+            </div>
+          </section>
             </>
           )}
         </div>
