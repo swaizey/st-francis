@@ -19,9 +19,11 @@ You can also try [the experimental native React Compiler support in plugin-react
 Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the Vite
 app and deploys `dist/` with Wrangler. Configure the repository Actions secret
 `CLOUDFLARE_API_TOKEN`. The workflow uses the `VITE_API_BASE_URL` repository
-variable when set and otherwise defaults to the St Francis API Worker URL.
+value `https://api.stfrancis.ng`. The client is deployed on
+`https://stfrancis.ng`.
 
-For local builds, set `VITE_API_BASE_URL` in `.env.local` to the API Worker URL.
+For local builds, leave `VITE_API_BASE_URL` empty in `.env.local` to use the
+Vite proxy, or set it to `https://api.stfrancis.ng`.
 
 ## Expanding the ESLint configuration
 
