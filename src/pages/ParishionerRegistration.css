@@ -682,8 +682,24 @@
 .parishioner-upload-copy { min-width:0; display:grid; flex:1; gap:2px; }
 .parishioner-upload-copy strong { color:#17341e; font-size:14px; }
 .parishioner-upload-copy small { overflow:hidden; color:#777064; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+.parishioner-hero::after { display:none; }
 .parishioner-upload-field input,.certificate-upload input { width:1px; height:1px; position:absolute; overflow:hidden; clip-path:inset(50%); }
 .parishioner-upload-action,.certificate-upload strong { padding:7px 12px; border:1px solid #7c9a7a; border-radius:18px; color:#075321; font-size:12px; font-weight:700; }
+.phone-check-control { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0 8px; }
+.phone-check-control .parishioner-field { margin-top:8px; }
+.phone-check-control > button { min-height:42px; align-self:center; margin-top:8px; padding:0 13px; border:1px solid #075321; border-radius:22px; background:#075321; color:#fffaf0; font-size:12px; font-weight:700; cursor:pointer; }
+.phone-check-control > button:disabled { opacity:.58; cursor:wait; }
+.phone-check-message,.family-search-feedback { margin:5px 8px; color:#075321; font-size:13px; line-height:1.45; }
+.phone-check-message { grid-column:1 / -1; }
+.phone-check-message.taken,.phone-check-message.error,.family-search-feedback.is-error { color:#a7192a; }
+.existing-family-options { display:grid; gap:8px; margin:8px 0 12px; padding:12px; border:1px solid #e6d9bf; border-radius:16px; background:rgba(255,255,255,.62); }
+.existing-family-options > p { margin:0 0 2px; color:#65545b; font-size:13px; line-height:1.4; }
+.existing-family-option { display:grid; gap:4px; padding:10px 12px; border:1px solid #ded4c1; border-radius:12px; background:#fffdf6; color:#352d31; text-align:left; cursor:pointer; }
+.existing-family-option strong { color:#073d1c; font-size:14px; }
+.existing-family-option span { color:#65545b; font-size:12px; line-height:1.4; }
+.existing-family-option.selected { border-color:#075321; background:#edf5e9; box-shadow:0 0 0 2px rgba(7,83,33,.12); }
+.create-separate-family { min-height:38px; border:1px dashed #8eaa8c; border-radius:12px; background:#f4f8f0; color:#075321; font-weight:700; cursor:pointer; }
+.create-separate-family[aria-pressed='true'] { border-style:solid; background:#e5efdf; }
 .family-members-list { display:grid; gap:8px; margin-top:9px; }
 .family-member-row { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(110px,.8fr) 32px; align-items:center; gap:7px; }
 .family-member-row { grid-template-columns:minmax(125px,1.2fr) minmax(100px,.75fr) minmax(105px,.8fr) 32px; }
@@ -697,6 +713,10 @@
 .sacrament-option.selected { border-color:#719071; background:#f6f9f2; }
 .sacrament-option > label:first-child { display:flex; align-items:center; gap:10px; color:#373a33; font-size:14px; cursor:pointer; }
 .sacrament-option > label:first-child input { width:18px; height:18px; margin:0; accent-color:#075321; }
+.society-option { cursor:pointer; }
+.society-option > span { display:flex; align-items:center; gap:10px; color:#373a33; font-size:14px; }
+.society-option input { width:18px; height:18px; margin:0; accent-color:#075321; }
+.society-option small { margin-left:28px; color:#777064; font-size:12px; }
 .certificate-upload { min-height:36px; display:flex; align-items:center; justify-content:space-between; gap:8px; position:relative; padding:5px 7px 5px 28px; border:1px dashed #cbbf9e; border-radius:9px; color:#777064; font-size:12px; cursor:pointer; }
 .certificate-upload::before { content:'＋'; position:absolute; left:10px; color:#075321; }
 .certificate-upload > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -706,4 +726,26 @@
  .family-member-row .parishioner-field-icon { width:31px; }
  .family-member-row .parishioner-field { gap:3px; }
  .family-member-row .parishioner-field input,.family-member-row .parishioner-field select { font-size:12px; }
+}
+
+@media (min-width: 900px) {
+  .parishioner-page { width: 100%; max-width: none; margin: 0; box-shadow: none; }
+  .parishioner-form { width: min(calc(100% - 48px), 1440px); max-width: 1440px; margin-right: auto; margin-left: auto; }
+}
+
+@media (min-width: 1100px) {
+  .parishioner-section:not(.compact-section) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 360px));
+    justify-content: start;
+    column-gap: 14px;
+  }
+
+  .parishioner-section:not(.compact-section) > legend,
+  .parishioner-section:not(.compact-section) > .family-members-list,
+  .parishioner-section:not(.compact-section) > .add-family-member {
+    grid-column: 1 / -1;
+  }
+
+  .parishioner-section:not(.compact-section) > .profile-photo-picker { grid-row: span 2; }
 }

@@ -19,6 +19,8 @@
   color: #fff;
 }
 
+.about-page-hero { min-height: 70%; }
+
 .about-page-hero::after {
   content: '';
   height: 28px;
@@ -284,6 +286,13 @@
   }
 }
 
+@media (max-width: 680px) {
+  .about-page-hero {
+    min-height: 70%;
+    background-image: linear-gradient(90deg, rgba(4, 66, 39, .9), rgba(4, 66, 39, .45)), var(--about-mobile-hero-image) center / cover no-repeat;
+  }
+}
+
 .about-team-section { max-width:1280px; margin:8px auto 18px; padding:8px 3.2% 0; }
 .about-team-section > header { margin-bottom:11px; }
 .about-team-kicker { margin:0 0 3px; color:#98752c; font-size:10px; font-weight:700; letter-spacing:.12em; }
@@ -293,7 +302,14 @@
 .about-team-card { min-height:110px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:12px 8px; border:1px solid #dfe7d8; border-radius:15px; background:linear-gradient(145deg,#fffdf7,#f0f5eb); box-shadow:0 5px 14px rgba(23,61,32,.07); text-align:center; }
 .about-team-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:50%; background:#e8f0e4; color:#075321; }
 .about-team-icon svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.about-team-image { width:68px; height:68px; border:2px solid #dfe7d8; border-radius:50%; object-fit:cover; }
 .about-team-card h3 { margin:0; color:#193a22; font-family:'Playfair Display',Georgia,serif; font-size:14px; line-height:1.2; }
+.about-team-role,.about-team-position,.about-team-phone { margin:0; color:#766b6c; font-size:12px; line-height:1.3; }
+.about-team-role { color:#075321; font-weight:700; }
+.about-team-phone { color:#075321; text-decoration:none; }
+.about-team-phone[href]:hover { text-decoration:underline; }
+.about-team-feedback { margin:0; padding:10px 0; color:#766b6c; text-align:center; }
+.about-team-feedback.is-error { color:#a7192a; }
 @media(max-width:680px) {
  .about-team-section { margin:8px auto 14px; padding:8px 4% 0; }
  .about-team-grid,.about-church-leaders .about-team-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }

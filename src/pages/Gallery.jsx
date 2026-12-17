@@ -1,29 +1,33 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { galleryEvents } from '../parishContent.js'
+import { apiRequest, apiUrl } from '../api.js'
 import heroImage from '../assets/homehero.png'
+import mobileHeroImage from '../assets/homeheromobile.png'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import './GalleryPage.css'
 
 const categories = ['All', 'Church Life', 'Liturgical Celebrations', 'Events', 'Community Outreach']
 
-const eventCategories = {
-  'christmas-mass': 'Liturgical Celebrations',
-  'parish-feast-day': 'Liturgical Celebrations',
-  'choir-rehearsal': 'Church Life',
-  'cyon-retreat': 'Events',
-  'charity-outreach': 'Community Outreach',
-  'parish-family-day': 'Events',
-  'corpus-christi-celebration': 'Liturgical Celebrations',
-  'youth-fellowship': 'Church Life',
-  'community-service-day': 'Community Outreach',
-}
-
 const Gallery = () => {
   const [activeCategory, setActiveCategory] = useState('All')
-  const visibleEvents = galleryEvents.filter((event) => (
-    activeCategory === 'All' || eventCategories[event.id] === activeCategory
+  const [galleryState, setGalleryState] = useState({ items: [], loading: true, error: '' })
+  useEffect(() => {
+    let active = true
+    apiRequest('/api/v1/gallery')
+      .then((result) => {
+        if (!Array.isArray(result.media)) throw new Error('The server returned an invalid gallery response.')
+        if (active) setGalleryState({ items: result.media, loading: false, error: '' })
+      })
+      .catch((error) => {
+        if (active) setGalleryState({ items: [], loading: false, error: error.message })
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+  const visibleUploads = galleryState.items.filter((item) => (
+    activeCategory === 'All' || item.category === activeCategory
   ))
 
   return (
@@ -32,7 +36,7 @@ const Gallery = () => {
       <main>
         <section
           className="gallery-hero"
-          style={{ '--gallery-hero-image': `url(${heroImage})` }}
+          style={{ '--gallery-hero-image': `url(${heroImage})`, '--gallery-mobile-hero-image': `url(${mobileHeroImage})` }}
         >
           <div className="gallery-hero-copy">
             <h1>Gallery</h1>
@@ -57,18 +61,22 @@ const Gallery = () => {
           </div>
 
           <div className="gallery-grid">
-            {visibleEvents.map((event) => (
+            {visibleUploads.map((item) => (
               <Link
                 className="gallery-photo"
-                key={event.id}
-                to={`/gallery/${event.id}`}
-                aria-label={`View ${event.title}: ${event.description}`}
+                key={item.id}
+                to={`/gallery/${encodeURIComponent(item.id)}`}
+                aria-label={`View ${item.title}: ${item.description}`}
               >
-                <img src={event.image} alt="" loading="lazy" />
-                <span className="gallery-photo-title">{event.title}</span>
+                <img src={apiUrl(item.imageUrl)} alt={item.title} loading="lazy" />
+                <span className="gallery-photo-title">{item.title}</span>
               </Link>
             ))}
-            {visibleEvents.length === 0 && (
+            {galleryState.loading && <p className="gallery-empty">Loading gallery…</p>}
+            {!galleryState.loading && galleryState.error && (
+              <p className="gallery-load-error" role="alert">Gallery images could not be loaded: {galleryState.error}</p>
+            )}
+            {!galleryState.loading && !galleryState.error && visibleUploads.length === 0 && (
               <p className="gallery-empty">No photos are available in this category yet.</p>
             )}
           </div>

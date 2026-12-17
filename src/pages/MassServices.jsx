@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { apiRequest } from '../api.js'
 import massServicesHero from '../assets/massservices.png'
 import worshipImage from '../assets/gallery2.png'
 import baptismImage from '../assets/baptism.png'
@@ -9,18 +11,11 @@ import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import './MassServices.css'
 
-const massTimes = [
-  { title: 'Sunday Mass', times: <>7:00 AM, 9:00 AM,<br />11:00 AM</>, icon: 'sun' },
-  { title: 'Weekday Mass', times: <>6:30 AM, 6:00 PM<br />(Mon – Fri)</>, icon: 'calendar' },
-  { title: 'Saturday Mass', times: <>6:30 AM, 6:00 PM</>, icon: 'cross' },
-  { title: 'Holy Days', times: <>As Announced</>, icon: 'star' },
-]
-
 const sacraments = [
-  { name: 'Sacrament of Baptism', description: 'For infants, children and adults.', image: baptismImage },
-  { name: 'Sacrament of Marriage', description: 'A journey of love in Christ.', image: marriageImage },
-  { name: 'Sacrament of Reconciliation', description: 'Experience God’s mercy.', image: reconciliationImage },
-  { name: 'Anointing of the Sick', description: 'Strength and comfort in Christ.', image: anointingImage },
+  { name: 'Sacrament of Baptism', description: 'For infants, children and adults.', schedule: <>1st &amp; 3rd Sundays, after the 11:00 AM Mass</>, image: baptismImage },
+  { name: 'Sacrament of Marriage', description: 'A journey of love in Christ.', schedule: 'By appointment', appointment: 'marriage', image: marriageImage },
+  { name: 'Sacrament of Reconciliation', description: 'Experience God’s mercy.', schedule: <>Saturdays, 5:00–6:00 PM<br />and by appointment</>, image: reconciliationImage },
+  { name: 'Anointing of the Sick', description: 'Strength and comfort in Christ.', schedule: 'By appointment', appointment: 'anointing-of-the-sick', image: anointingImage },
 ]
 
 const Icon = ({ name }) => {
@@ -39,7 +34,25 @@ const Icon = ({ name }) => {
   )
 }
 
-const MassServices = () => (
+const MassServices = () => {
+  const [scheduleState, setScheduleState] = useState({ schedules: [], loading: true, error: '' })
+
+  useEffect(() => {
+    let active = true
+    apiRequest('/api/v1/mass-schedule')
+      .then((result) => {
+        if (!Array.isArray(result.schedules)) throw new Error('The server returned an invalid Mass schedule.')
+        if (active) setScheduleState({ schedules: result.schedules, loading: false, error: '' })
+      })
+      .catch((error) => {
+        if (active) setScheduleState({ schedules: [], loading: false, error: error.message })
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  return (
   <div className="app-shell mass-services-page">
     <SiteHeader activePage="mass-services" />
     <main>
@@ -60,13 +73,16 @@ const MassServices = () => (
           <h2 id="mass-schedule-title">Our Mass Times</h2>
         </div>
         <div className="mass-time-grid">
-          {massTimes.map((mass) => (
+          {scheduleState.schedules.map((mass) => (
             <article className="mass-time-card" key={mass.title}>
               <Icon name={mass.icon} />
               <h3>{mass.title}</h3>
-              <p>{mass.times}</p>
+              <p className="mass-time-schedule">{mass.schedule}</p>
             </article>
           ))}
+          {scheduleState.loading && <p className="mass-schedule-feedback" role="status">Loading the Mass schedule…</p>}
+          {!scheduleState.loading && scheduleState.error && <p className="mass-schedule-feedback is-error" role="alert">The Mass schedule could not be loaded: {scheduleState.error}</p>}
+          {!scheduleState.loading && !scheduleState.error && scheduleState.schedules.length === 0 && <p className="mass-schedule-feedback">No Mass schedule entries are available.</p>}
         </div>
       </section>
 
@@ -75,7 +91,8 @@ const MassServices = () => (
         <div className="sacrament-content">
           <div className="sacrament-heading">
             <p className="mass-section-kicker">OUR SERVICES</p>
-            <h2 id="sacraments-title">Sacramental Services</h2>
+            <h2 id="sacraments-title">Sacrament Days &amp; Times</h2>
+            <p className="sacrament-schedule-intro">See when our sacraments are celebrated. Please contact the parish office to arrange an appointment.</p>
           </div>
           <div className="sacrament-list">
             {sacraments.map((sacrament) => (
@@ -84,8 +101,13 @@ const MassServices = () => (
                 <div>
                   <h3>{sacrament.name}</h3>
                   <p>{sacrament.description}</p>
+                  <p className="sacrament-schedule">{sacrament.schedule}</p>
                 </div>
-                <Link to="/parishioner-registration">Learn More <span aria-hidden="true">→</span></Link>
+                {sacrament.appointment && (
+                  <Link className="sacrament-appointment-link" to={`/sacrament-appointment/${sacrament.appointment}`}>
+                    Book Appointment <span aria-hidden="true">→</span>
+                  </Link>
+                )}
               </article>
             ))}
           </div>
@@ -103,6 +125,7 @@ const MassServices = () => (
     </main>
     <Footer />
   </div>
-)
+  )
+}
 
 export default MassServices

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { apiRequest } from '../api.js'
 import heroImage from '../assets/homehero.png'
+import mobileHeroImage from '../assets/homeheromobile.png'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import './ContactUs.css'
@@ -47,11 +49,33 @@ const Icon = ({ name }) => {
 }
 
 const ContactUs = () => {
-  const [formNotice, setFormNotice] = useState('')
+  const [formNotice, setFormNotice] = useState({ message: '', type: '' })
+  const [sending, setSending] = useState(false)
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    setFormNotice('Our online contact form is not connected yet. Please call or email the Parish Office.')
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    setSending(true)
+    setFormNotice({ message: '', type: '' })
+    try {
+      const result = await apiRequest('/api/v1/contact-messages', {
+        method: 'POST',
+        body: {
+          name: formData.get('name'),
+          email: formData.get('email'),
+          phone: formData.get('phone'),
+          message: formData.get('message'),
+        },
+      })
+      if (!result?.message) throw new Error('The server did not confirm receipt of your message.')
+      form.reset()
+      setFormNotice({ message: 'Your message has been sent to the Parish Office.', type: 'success' })
+    } catch (error) {
+      setFormNotice({ message: error.message, type: 'error' })
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -60,7 +84,7 @@ const ContactUs = () => {
       <main>
         <section
           className="contact-page-hero"
-          style={{ '--contact-hero-image': `url(${heroImage})` }}
+          style={{ '--contact-hero-image': `url(${heroImage})`, '--contact-mobile-hero-image': `url(${mobileHeroImage})` }}
         >
           <div className="contact-page-hero-copy">
             <h1>Contact Us</h1>
@@ -87,25 +111,25 @@ const ContactUs = () => {
               <label>
                 <Icon name="person" />
                 <span className="visually-hidden">Your Name</span>
-                <input name="name" type="text" autoComplete="name" placeholder="Your Name" required />
+                <input name="name" type="text" autoComplete="name" maxLength="120" placeholder="Your Name" required />
               </label>
               <label>
                 <Icon name="email" />
                 <span className="visually-hidden">Your Email</span>
-                <input name="email" type="email" autoComplete="email" placeholder="Your Email" required />
+                <input name="email" type="email" autoComplete="email" maxLength="254" placeholder="Your Email" required />
               </label>
               <label>
                 <Icon name="phone" />
                 <span className="visually-hidden">Your Phone</span>
-                <input name="phone" type="tel" autoComplete="tel" placeholder="Your Phone" required />
+                <input name="phone" type="tel" autoComplete="tel" maxLength="40" placeholder="Your Phone" required />
               </label>
               <label className="contact-message-field">
                 <Icon name="message" />
                 <span className="visually-hidden">Your Message</span>
-                <textarea name="message" placeholder="Your Message" rows="3" required />
+                <textarea name="message" maxLength="5000" placeholder="Your Message" rows="3" required />
               </label>
-              <button type="submit"><Icon name="send" />Send Message</button>
-              {formNotice && <p className="contact-form-notice" role="status">{formNotice}</p>}
+              <button type="submit" disabled={sending}><Icon name="send" />{sending ? 'Sending…' : 'Send Message'}</button>
+              {formNotice.message && <p className={`contact-form-notice ${formNotice.type}`} role={formNotice.type === 'error' ? 'alert' : 'status'}>{formNotice.message}</p>}
             </form>
           </section>
 

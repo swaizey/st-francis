@@ -200,6 +200,130 @@
   overflow-x: auto;
 }
 
+.society-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 12px;
+  padding: 12px;
+}
+
+.society-card {
+  min-width: 0;
+  display: grid;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid #f1e2d5;
+  border-radius: 14px;
+  background: #fffdf9;
+  box-shadow: 0 3px 9px rgba(106, 56, 35, .055);
+  cursor: pointer;
+  transition: box-shadow .16s ease, transform .16s ease;
+}
+
+.society-card:hover,
+.society-card:focus-visible {
+  outline: 0;
+  box-shadow: 0 7px 17px rgba(106, 56, 35, .12);
+  transform: translateY(-2px);
+}
+
+.society-card-heading {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.society-card-heading > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.society-card-heading h3 {
+  overflow: hidden;
+  margin: 0;
+  color: #25283a;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.society-card-heading > div > span {
+  display: block;
+  margin-top: 3px;
+  color: #766b6c;
+  font-size: 10px;
+}
+
+.society-card-description {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: 36px;
+  margin: 0;
+  color: #4a454b;
+  font-size: 11px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.society-card-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #f2e7dc;
+}
+
+.society-card-executives {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 5px;
+  color: #4a454b;
+  font-size: 11px;
+}
+
+.society-card-executives > strong {
+  color: #766b6c;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.society-card-executive {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 7px;
+  font-size: 10px;
+}
+
+.society-card-executive b {
+  color: #4e3b40;
+}
+
+.society-card-executive span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.society-card-executive span:last-child:not(:first-of-type) {
+  grid-column: 2;
+  color: #766b6c;
+  font-size: 9px;
+}
+
+.society-no-executives {
+  color: #766b6c;
+  font-size: 10px;
+}
+
+.society-card-footer > svg {
+  flex: 0 0 auto;
+  color: #861b26;
+}
+
 .societies-table {
   width: 100%;
   min-width: 970px;
@@ -498,6 +622,11 @@
 
   .societies-toolbar {
     grid-template-columns: minmax(0, 1fr) minmax(125px, .6fr);
+  }
+
+  .society-card-grid {
+    grid-template-columns: 1fr;
+    padding: 9px;
   }
 
   .societies-search {

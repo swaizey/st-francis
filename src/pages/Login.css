@@ -62,6 +62,27 @@
   .login-google-button { min-height: 49px; }
 }
 
+@media (min-width: 768px) {
+  .login-page { width: 100%; max-width: none; margin: 0; box-shadow: none; }
+  .login-hero { width: 100%; }
+  .login-content { width: min(100%, 1120px); max-width: 1120px; margin-right: auto; margin-left: auto; }
+}
+
+@media (min-width: 1100px) {
+  .login-form { width: 100%; grid-template-columns: repeat(3, minmax(0, 300px)); justify-content: center; align-items: start; max-width: 960px; margin-right: auto; margin-left: auto; }
+  .login-options, .login-submit, .login-form > [role='status'] { grid-column: 1 / -1; }
+}
+
+@media (min-width: 900px) {
+  .login-page { width: 100%; max-width: none; margin: 0; box-shadow: none; }
+  .login-content { width: min(100%, 1320px); max-width: 1320px; margin-right: auto; margin-left: auto; }
+}
+
+@media (min-width: 1100px) {
+  .login-form { grid-template-columns: repeat(3, minmax(0, 300px)); justify-content: center; align-items: start; max-width: 960px; margin-right: auto; margin-left: auto; }
+  .login-options, .login-submit, .login-form > [role='status'] { grid-column: 1 / -1; }
+}
+
 .login-hero {
   height: clamp(275px, 44vw, 360px);
   position: relative;

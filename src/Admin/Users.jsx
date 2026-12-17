@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react'
-import { authGet, authRequest, getSession } from '../auth.js'
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { apiRequest, apiUrl } from '../api.js'
+import { authGet, getSession } from '../auth.js'
+import { loadAdminRecords } from './adminData.js'
+import RecordEditorModal from './RecordEditorModal.jsx'
 import './Users.css'
 
 const iconPaths = {
@@ -8,6 +12,7 @@ const iconPaths = {
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
   add: <path d="M12 5v14m-7-7h14" />,
   edit: <><path d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" /></>,
+  trash: <><path d="M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 4v6m4-6v6" /></>,
   search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
   chevron: <path d="m7 10 5 5 5-5" />,
   eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
@@ -22,29 +27,6 @@ function UsersIcon({ name, size = 20 }) {
   )
 }
 
-const parishioners = [
-  { id: 1, name: 'Chinedu Okafor', email: 'chinedu.okafor@gmail.com', phone: '0803 123 4567', society: 'Legion of Mary', zone: 'Zone A', date: 'Dec 10, 2026', status: 'Active' },
-  { id: 2, name: 'Ngozi Eze', email: 'ngozi.eze@gmail.com', phone: '0806 789 0123', society: 'Catechism', zone: 'Zone B', date: 'Dec 08, 2026', status: 'Active' },
-  { id: 3, name: 'Ikechukwu Uche', email: 'ikechukwu.uche@gmail.com', phone: '0812 345 6789', society: 'St. Vincent de Paul', zone: 'Zone A', date: 'Dec 05, 2026', status: 'Active' },
-  { id: 4, name: 'Amaka Nwosu', email: 'amaka.nwosu@gmail.com', phone: '0703 222 3344', society: 'Sacred Heart', zone: 'Zone C', date: 'Dec 03, 2026', status: 'Active' },
-  { id: 5, name: 'Emmanuel Dike', email: 'emmanuel.dike@gmail.com', phone: '0816 555 6677', society: 'Knights of St. John', zone: 'Zone B', date: 'Dec 01, 2026', status: 'Active' },
-]
-
-const pastoralTeam = [
-  { id: 1, name: 'Rev. Fr. Michael Okafor', email: 'm.okafor@stfrancisparish.org', phone: '0803 111 2233', role: 'Parish Priest', zone: 'Parish Office', status: 'Active' },
-  { id: 2, name: 'Sr. Mary Uche', email: 'mary.uche@stfrancisparish.org', phone: '0806 222 3344', role: 'Assistant Parish Priest', zone: 'Parish Office', status: 'Active' },
-  { id: 3, name: 'Deacon John Nwosu', email: 'john.nwosu@stfrancisparish.org', phone: '0812 333 4455', role: 'Permanent Deacon', zone: 'Zone A', status: 'Active' },
-  { id: 4, name: 'Mrs. Grace Eze', email: 'grace.eze@stfrancisparish.org', phone: '0703 444 5566', role: 'Pastoral Council Chair', zone: 'Zone B', status: 'Active' },
-]
-
-const users = [
-  { id: 1, name: 'Adaobi Okeke', email: 'adaobi.okeke@gmail.com', phone: '0802 111 2222', role: 'Administrator', lastActive: 'Today, 9:42 AM', status: 'Active' },
-  { id: 2, name: 'Peter Nnamdi', email: 'peter.nnamdi@gmail.com', phone: '0805 333 4444', role: 'Content Editor', lastActive: 'Today, 8:16 AM', status: 'Active' },
-  { id: 3, name: 'Blessing Eze', email: 'blessing.eze@gmail.com', phone: '0810 555 6666', role: 'Events Manager', lastActive: 'Yesterday', status: 'Active' },
-  { id: 4, name: 'Francis Obi', email: 'francis.obi@gmail.com', phone: '0701 777 8888', role: 'Media Manager', lastActive: 'Dec 09, 2026', status: 'Pending' },
-  { id: 5, name: 'Theresa Nwankwo', email: 'theresa.nwankwo@gmail.com', phone: '0814 999 0000', role: 'Member', lastActive: 'Dec 08, 2026', status: 'Active' },
-]
-
 const managementTabs = [
   { label: 'Parishioners', icon: 'people' },
   { label: 'Pastoral Team', icon: 'star' },
@@ -54,42 +36,100 @@ const managementTabs = [
 const tableColumns = {
   Parishioners: [
     { key: 'name', label: 'Full Name' },
-    { key: 'email', label: 'Email' },
     { key: 'phone', label: 'Phone' },
-    { key: 'society', label: 'Society' },
-    { key: 'zone', label: 'Zone' },
+    { key: 'familyName', label: 'Family' },
+    { key: 'society', label: 'Societies' },
+    { key: 'origin', label: 'State / LGA' },
     { key: 'date', label: 'Registration Date' },
-    { key: 'status', label: 'Status' },
   ],
   'Pastoral Team': [
     { key: 'name', label: 'Full Name' },
-    { key: 'email', label: 'Email' },
     { key: 'phone', label: 'Phone' },
     { key: 'role', label: 'Role' },
-    { key: 'zone', label: 'Zone' },
-    { key: 'status', label: 'Status' },
+    { key: 'position', label: 'Position' },
   ],
   Users: [
     { key: 'name', label: 'Full Name' },
     { key: 'email', label: 'Email' },
     { key: 'phone', label: 'Phone' },
     { key: 'role', label: 'Role' },
-    { key: 'lastActive', label: 'Last Active' },
-    { key: 'status', label: 'Status' },
+    { key: 'createdAt', label: 'Created' },
   ],
 }
+
+const parishionerFields = [
+  { name: 'fullName', label: 'Full name', required: true, maxLength: 160 },
+  { name: 'phone', label: 'Phone', type: 'tel', maxLength: 40 },
+  { name: 'familyName', label: 'Family name', maxLength: 160 },
+  { name: 'maritalStatus', label: 'Marital status', type: 'select', options: ['Single', 'Married'] },
+  { name: 'dateOfBirth', label: 'Date of birth', type: 'date' },
+  { name: 'roleInFamily', label: 'Role in family', maxLength: 80 },
+  { name: 'houseAddress', label: 'House address', wide: true, maxLength: 240 },
+  { name: 'stateOfOrigin', label: 'State of origin', maxLength: 120 },
+  { name: 'localGovernmentArea', label: 'Local government area', maxLength: 120 },
+  { name: 'societies', label: 'Societies', type: 'list', wide: true, maxLength: 500 },
+  { name: 'sacramentsReceived', label: 'Sacraments received', type: 'list', wide: true, maxLength: 500 },
+]
+
+const pastoralTeamFields = [
+  { name: 'name', label: 'Full name', required: true, maxLength: 160 },
+  { name: 'phone', label: 'Phone', type: 'tel', required: true, maxLength: 40 },
+  { name: 'teamRole', label: 'Role', type: 'select', options: ['Pastoral Team', 'Group Leader'], required: true },
+  { name: 'position', label: 'Position', required: true, maxLength: 120 },
+  { name: 'imageId', label: 'Portrait image', type: 'image', wide: true },
+]
 
 function Users({ onNotice }) {
   const session = getSession()
   const isSuperAdmin = session?.user?.role === 'super_admin'
   const [activeTab, setActiveTab] = useState('Parishioners')
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('All Members')
   const [societyFilter, setSocietyFilter] = useState('All Societies')
-  const [zoneFilter, setZoneFilter] = useState('All Zones')
   const [accounts, setAccounts] = useState([])
+  const [parishionerRecords, setParishionerRecords] = useState([])
+  const [teamRecords, setTeamRecords] = useState([])
+  const [recordsLoading, setRecordsLoading] = useState(true)
   const [accountsLoading, setAccountsLoading] = useState(isSuperAdmin)
-  const [assigningAccount, setAssigningAccount] = useState('')
+  const [editingParishioner, setEditingParishioner] = useState(null)
+  const [teamEditor, setTeamEditor] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+
+  useEffect(() => {
+    if (!deleteTarget) return undefined
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !deleting) {
+        setDeleteTarget(null)
+        setDeleteError('')
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [deleteTarget, deleting])
+
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      loadAdminRecords('parishioners', session?.token),
+      loadAdminRecords('users', session?.token),
+    ])
+      .then(([parishioners, teamMembers]) => {
+        if (active) {
+          setParishionerRecords(parishioners)
+          setTeamRecords(teamMembers)
+        }
+      })
+      .catch((error) => {
+        if (active) onNotice(error.message)
+      })
+      .finally(() => {
+        if (active) setRecordsLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [onNotice, session?.token])
 
   useEffect(() => {
     if (!isSuperAdmin) return
@@ -109,33 +149,113 @@ function Users({ onNotice }) {
     }
   }, [isSuperAdmin, onNotice, session?.token])
 
-  const assignAdminRole = async (account) => {
-    setAssigningAccount(account.id)
-    try {
-      await authRequest('admins', { email: account.email }, session.token)
-      setAccounts((current) => current.map((item) => (
-        item.id === account.id ? { ...item, role: 'admin' } : item
-      )))
-      onNotice(`Administrator role assigned to ${account.fullName}.`)
-    } catch (error) {
-      onNotice(error.message)
-    } finally {
-      setAssigningAccount('')
-    }
-  }
-
-  const sourceRows = activeTab === 'Parishioners' ? parishioners : activeTab === 'Pastoral Team' ? pastoralTeam : users
+  const parishionerRows = useMemo(() => parishionerRecords.map(({ id, data, createdAt }) => ({
+    id,
+    name: data.fullName || 'Unnamed parishioner',
+    phone: data.phone || '',
+    familyName: data.familyName || '',
+    society: Array.isArray(data.societies) ? data.societies.join(', ') : '',
+    origin: [data.stateOfOrigin, data.localGovernmentArea].filter(Boolean).join(' / '),
+    date: createdAt ? new Date(createdAt).toLocaleDateString() : '',
+    maritalStatus: data.maritalStatus || '',
+    address: data.houseAddress || '',
+  })), [parishionerRecords])
+  const pastoralTeam = useMemo(() => teamRecords.map(({ id, data }) => ({
+    id,
+    name: data.fullName || data.name || 'Unnamed team member',
+    phone: data.phone || '',
+    role: data.teamRole || 'Pastoral Team',
+    position: data.position || data.role || '',
+    imageId: data.imageId || '',
+    imageUrl: data.imageId ? `/api/v1/pastoral-team/${encodeURIComponent(id)}/image` : '',
+  })), [teamRecords])
+  const accountRows = useMemo(() => accounts.map((account) => ({
+    id: account.id,
+    name: account.fullName,
+    email: account.email,
+    phone: account.phone || '',
+    role: account.role.replace('_', ' '),
+    accountRole: account.role,
+    createdAt: account.createdAt ? new Date(account.createdAt).toLocaleDateString() : '',
+  })), [accounts])
+  const parishionerSocieties = useMemo(() => [...new Set(parishionerRows.flatMap((person) => person.society.split(', ').filter(Boolean)))], [parishionerRows])
+  const sourceRows = activeTab === 'Parishioners' ? parishionerRows : activeTab === 'Pastoral Team' ? pastoralTeam : accountRows
+  const visibleTabs = isSuperAdmin ? managementTabs : managementTabs.filter((tab) => tab.label !== 'Users')
   const rows = sourceRows.filter((row) => {
-    const searchText = `${row.name} ${row.email} ${row.phone}`.toLowerCase()
+    const searchText = `${row.name} ${row.email || ''} ${row.phone} ${row.role || ''} ${row.position || ''} ${row.familyName || ''}`.toLowerCase()
     return (
       searchText.includes(search.trim().toLowerCase())
-      && (statusFilter === 'All Members' || row.status === statusFilter)
-      && (activeTab !== 'Parishioners' || societyFilter === 'All Societies' || row.society === societyFilter)
-      && (activeTab !== 'Parishioners' || zoneFilter === 'All Zones' || row.zone === zoneFilter)
+      && (activeTab !== 'Parishioners' || societyFilter === 'All Societies' || row.society.split(', ').includes(societyFilter))
     )
   })
   const columns = tableColumns[activeTab]
   const titleSingular = activeTab === 'Parishioners' ? 'parishioner' : activeTab === 'Pastoral Team' ? 'team member' : 'user'
+  const editTeamMember = (member) => {
+    const record = teamRecords.find((item) => item.id === member.id)
+    if (!record) {
+      onNotice('This pastoral team member could not be loaded for editing.')
+      return
+    }
+    setTeamEditor({
+      record: {
+        ...record,
+        data: {
+          ...record.data,
+          name: member.name,
+          phone: member.phone,
+          teamRole: member.role,
+          position: member.position,
+        },
+      },
+    })
+  }
+
+  const requestDelete = (type, row) => {
+    setDeleteError('')
+    setDeleteTarget({ type, id: row.id, name: row.name, imageId: row.imageId || '' })
+  }
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      if (deleteTarget.type === 'user') {
+        await apiRequest(`/api/v1/auth/users/${encodeURIComponent(deleteTarget.id)}`, {
+          method: 'DELETE',
+          token: session?.token,
+        })
+        setAccounts((current) => current.filter((account) => account.id !== deleteTarget.id))
+        onNotice(`${deleteTarget.name} was deleted.`)
+      } else {
+        const record = teamRecords.find((item) => item.id === deleteTarget.id)
+        await apiRequest(`/api/v1/records/users/${encodeURIComponent(deleteTarget.id)}`, {
+          method: 'DELETE',
+          token: session?.token,
+        })
+        setTeamRecords((current) => current.filter((item) => item.id !== deleteTarget.id))
+
+        let notice = `${deleteTarget.name} was deleted from the pastoral team.`
+        const imageId = record?.data?.imageId || deleteTarget.imageId
+        if (imageId) {
+          try {
+            await apiRequest(`/api/v1/media/${encodeURIComponent(imageId)}`, {
+              method: 'DELETE',
+              token: session?.token,
+            })
+          } catch (cleanupError) {
+            notice += ` The portrait could not be removed: ${cleanupError.message}`
+          }
+        }
+        onNotice(notice)
+      }
+      setDeleteTarget(null)
+    } catch (error) {
+      setDeleteError(error.message)
+    } finally {
+      setDeleting(false)
+    }
+  }
 
   return (
     <section className="parishioner-management">
@@ -147,47 +267,21 @@ function Users({ onNotice }) {
             <p>Manage parishioners and pastoral team</p>
           </div>
         </div>
-        <button className="add-parishioner-button" type="button" onClick={() => onNotice('Parishioner registration is not connected yet.')}>
-          <UsersIcon name="add" size={19} /> Add Parishioner
-        </button>
+        {activeTab === 'Pastoral Team' ? (
+          isSuperAdmin && (
+            <button className="add-parishioner-button" type="button" onClick={() => setTeamEditor({ record: null })}>
+              <UsersIcon name="add" size={19} /> Add Team Member
+            </button>
+          )
+        ) : (
+          <Link className="add-parishioner-button" to="/parishioner-registration">
+            <UsersIcon name="add" size={19} /> Add Parishioner
+          </Link>
+        )}
       </div>
 
-      {isSuperAdmin && (
-        <section className="admin-role-panel panel" aria-labelledby="admin-role-title">
-          <div className="admin-role-heading">
-            <div>
-              <h2 id="admin-role-title">Administrator access</h2>
-              <p>Assign the single ordinary administrator role to an existing account.</p>
-            </div>
-            <span>{accounts.filter((account) => account.role === 'admin' || account.role === 'super_admin').length} / 2 admins</span>
-          </div>
-          {accountsLoading ? (
-            <p className="admin-role-empty">Loading accounts…</p>
-          ) : (
-            <div className="admin-role-list">
-              {accounts.map((account) => (
-                <div className="admin-role-row" key={account.id}>
-                  <span><strong>{account.fullName}</strong><small>{account.email}</small></span>
-                  <span className={`admin-role-badge ${account.role}`}>{account.role.replace('_', ' ')}</span>
-                  {account.role === 'parishioner' && (
-                    <button
-                      type="button"
-                      disabled={Boolean(assigningAccount) || accounts.some((item) => item.role === 'admin')}
-                      onClick={() => assignAdminRole(account)}
-                    >
-                      {assigningAccount === account.id ? 'Assigning…' : 'Assign admin role'}
-                    </button>
-                  )}
-                </div>
-              ))}
-              {accounts.length === 0 && <p className="admin-role-empty">No registered accounts are available.</p>}
-            </div>
-          )}
-        </section>
-      )}
-
       <div className="management-tabs" role="tablist" aria-label="People management sections">
-        {managementTabs.map((tab) => (
+        {visibleTabs.map((tab) => (
           <button
             key={tab.label}
             id={`management-tab-${tab.label.toLowerCase().replace(' ', '-')}`}
@@ -199,9 +293,7 @@ function Users({ onNotice }) {
             onClick={() => {
               setActiveTab(tab.label)
               setSearch('')
-              setStatusFilter('All Members')
               setSocietyFilter('All Societies')
-              setZoneFilter('All Zones')
             }}
           >
             <UsersIcon name={tab.icon} size={19} />{tab.label}
@@ -213,17 +305,25 @@ function Users({ onNotice }) {
         <section className="pastoral-feature panel">
           <div className="pastoral-feature-heading">
             <div className="panel-title"><UsersIcon name="star" size={21} /><h2>Pastoral Team</h2></div>
-            <button type="button" onClick={() => onNotice('Pastoral team management is not connected yet.')}>
-              <UsersIcon name="edit" size={15} /> Manage Team
-            </button>
+            {isSuperAdmin && (
+              <button type="button" onClick={() => setActiveTab('Pastoral Team')}>
+                <UsersIcon name="edit" size={15} /> Manage Team
+              </button>
+            )}
           </div>
           <div className="pastoral-feature-list">
+            {recordsLoading && <p>Loading pastoral team…</p>}
             {pastoralTeam.map((member, index) => (
               <article className="pastoral-member-card" key={member.id}>
-                <span className={`pastoral-member-avatar avatar-${index + 1}`}>{member.name.split(' ').filter((part) => part.endsWith('.') === false).slice(-2).map((part) => part[0]).join('')}</span>
-                <span><strong>{member.name}</strong><em>{member.role}</em></span>
+                <span className={`pastoral-member-avatar avatar-${index + 1}`}>
+                  {member.imageUrl
+                    ? <img src={apiUrl(member.imageUrl)} alt="" />
+                    : member.name.split(' ').filter((part) => part.endsWith('.') === false).slice(-2).map((part) => part[0]).join('')}
+                </span>
+                <span><strong>{member.name}</strong><em>{member.role}</em><small>{member.position}</small><small>{member.phone}</small></span>
               </article>
             ))}
+            {!recordsLoading && pastoralTeam.length === 0 && <p>No pastoral team records have been added.</p>}
           </div>
         </section>
       )}
@@ -234,45 +334,75 @@ function Users({ onNotice }) {
             <UsersIcon name="search" size={20} />
             <input
               type="search"
-              placeholder="Search by name, email or phone..."
+              placeholder={
+                activeTab === 'Parishioners'
+                  ? 'Search by name, phone or family...'
+                  : activeTab === 'Pastoral Team'
+                    ? 'Search by name, phone or position...'
+                    : 'Search by name, email or phone...'
+              }
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
           </label>
-          <label className="management-filter">
-            <span className="visually-hidden">Filter by member status</span>
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-              <option>All Members</option>
-              <option>Active</option>
-              <option>Pending</option>
-            </select>
-            <UsersIcon name="chevron" size={16} />
-          </label>
           {activeTab === 'Parishioners' && (
-            <>
-              <label className="management-filter">
-                <span className="visually-hidden">Filter by society</span>
-                <select value={societyFilter} onChange={(event) => setSocietyFilter(event.target.value)}>
-                  <option>All Societies</option>
-                  {[...new Set(parishioners.map((person) => person.society))].map((society) => <option key={society}>{society}</option>)}
-                </select>
-                <UsersIcon name="chevron" size={16} />
-              </label>
-              <label className="management-filter">
-                <span className="visually-hidden">Filter by zone</span>
-                <select value={zoneFilter} onChange={(event) => setZoneFilter(event.target.value)}>
-                  <option>All Zones</option>
-                  {[...new Set(parishioners.map((person) => person.zone))].map((zone) => <option key={zone}>{zone}</option>)}
-                </select>
-                <UsersIcon name="chevron" size={16} />
-              </label>
-            </>
+            <label className="management-filter">
+              <span className="visually-hidden">Filter by society</span>
+              <select value={societyFilter} onChange={(event) => setSocietyFilter(event.target.value)}>
+                <option>All Societies</option>
+                {parishionerSocieties.map((society) => <option key={society}>{society}</option>)}
+              </select>
+              <UsersIcon name="chevron" size={16} />
+            </label>
           )}
           <button className="management-search-button" type="button" onClick={() => setSearch(search.trim())}>
             <UsersIcon name="search" size={18} />Search
           </button>
         </div>
 
+        {activeTab === 'Parishioners' ? (
+          <div className="parishioner-card-grid">
+            {recordsLoading ? (
+              <p className="management-empty">Loading parishioners…</p>
+            ) : rows.map((row, index) => {
+              const record = parishionerRecords.find((item) => item.id === row.id)
+              const initials = row.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
+              return (
+                <article
+                  className="parishioner-card"
+                  key={row.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Edit parishioner ${row.name}`}
+                  onClick={() => setEditingParishioner(record)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      setEditingParishioner(record)
+                    }
+                  }}
+                >
+                  <div className="parishioner-card-heading">
+                    <span className={`management-person-avatar avatar-${(index % 4) + 1}`}>{initials}</span>
+                    <span><strong>{row.name}</strong><small>{row.phone || 'Phone not provided'}</small></span>
+                    <UsersIcon name="edit" size={18} />
+                  </div>
+                  <dl>
+                    <div><dt>Family</dt><dd>{row.familyName || 'Not listed'}</dd></div>
+                    <div><dt>Societies</dt><dd>{row.society || 'None listed'}</dd></div>
+                    <div><dt>State / LGA</dt><dd>{row.origin || 'Not listed'}</dd></div>
+                    <div><dt>Registered</dt><dd>{row.date || 'Date not available'}</dd></div>
+                    {row.address && <div className="parishioner-card-address"><dt>Address</dt><dd>{row.address}</dd></div>}
+                  </dl>
+                  <span className="management-status">{row.maritalStatus || 'Parishioner'}</span>
+                </article>
+              )
+            })}
+            {!recordsLoading && rows.length === 0 && (
+              <p className="management-empty">No parishioners match these filters.</p>
+            )}
+          </div>
+        ) : (
         <div className="management-table-scroll">
           <table className="management-table">
             <thead>
@@ -283,36 +413,55 @@ function Users({ onNotice }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, index) => (
+              {activeTab === 'Pastoral Team' && recordsLoading ? (
+                <tr><td className="management-empty" colSpan={columns.length + 2}>Loading pastoral team…</td></tr>
+              ) : activeTab === 'Users' && accountsLoading ? (
+                <tr><td className="management-empty" colSpan={columns.length + 2}>Loading users…</td></tr>
+              ) : rows.map((row, index) => (
                 <tr key={row.id}>
                   <td>{index + 1}</td>
                   {columns.map((column) => (
                     <td key={column.key}>
                       {column.key === 'name' ? (
                         <span className="management-person">
-                          <span className={`management-person-avatar avatar-${(index % 4) + 1}`}>{row.name.split(' ').slice(0, 2).map((part) => part[0]).join('')}</span>
+                              <span className={`management-person-avatar avatar-${(index % 4) + 1}`}>
+                                {activeTab === 'Pastoral Team' && row.imageUrl
+                                  ? <img src={apiUrl(row.imageUrl)} alt="" />
+                                  : row.name.split(' ').slice(0, 2).map((part) => part[0]).join('')}
+                              </span>
                           <strong>{row.name}</strong>
                         </span>
-                      ) : column.key === 'status' ? (
-                        <span className={`management-status ${row.status.toLowerCase()}`}>{row.status}</span>
                       ) : row[column.key]}
                     </td>
                   ))}
                   <td>
-                    <div className="management-row-actions">
-                      <button type="button" aria-label={`View ${row.name}`} onClick={() => onNotice(`Viewing ${row.name} is not connected yet.`)}><UsersIcon name="eye" size={16} /></button>
-                      <button type="button" aria-label={`Edit ${row.name}`} onClick={() => onNotice(`Editing ${row.name} is not connected yet.`)}><UsersIcon name="edit" size={16} /></button>
-                      <button type="button" aria-label={`More actions for ${row.name}`} onClick={() => onNotice(`More actions for ${row.name} are not connected yet.`)}><UsersIcon name="more" size={17} /></button>
-                    </div>
+                    {activeTab === 'Pastoral Team' ? (
+                      isSuperAdmin && (
+                        <div className="management-row-actions">
+                          <button type="button" aria-label={`Edit ${row.name}`} onClick={() => editTeamMember(row)}><UsersIcon name="edit" size={16} /></button>
+                          <button className="management-delete-button" type="button" aria-label={`Delete ${row.name}`} onClick={() => requestDelete('team', row)}><UsersIcon name="trash" size={16} /></button>
+                        </div>
+                      )
+                    ) : (
+                      <div className="management-row-actions">
+                        <button type="button" aria-label={`View ${row.name}`} onClick={() => onNotice(`Viewing ${row.name} is not connected yet.`)}><UsersIcon name="eye" size={16} /></button>
+                        <button type="button" aria-label={`Edit ${row.name}`} onClick={() => onNotice(`Editing ${row.name} is not connected yet.`)}><UsersIcon name="edit" size={16} /></button>
+                        <button type="button" aria-label={`More actions for ${row.name}`} onClick={() => onNotice(`More actions for ${row.name} are not connected yet.`)}><UsersIcon name="more" size={17} /></button>
+                        {isSuperAdmin && row.accountRole !== 'super_admin' && row.id !== session?.user?.id && (
+                          <button className="management-delete-button" type="button" aria-label={`Delete ${row.name}`} onClick={() => requestDelete('user', row)}><UsersIcon name="trash" size={16} /></button>
+                        )}
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}
-              {rows.length === 0 && (
+              {rows.length === 0 && !(activeTab === 'Pastoral Team' && recordsLoading) && !(activeTab === 'Users' && accountsLoading) && (
                 <tr><td className="management-empty" colSpan={columns.length + 2}>No {titleSingular}s match these filters.</td></tr>
               )}
             </tbody>
           </table>
         </div>
+        )}
         <div className="management-table-footer">
           <span>Showing {rows.length ? `1–${rows.length}` : '0'} of {rows.length} {titleSingular}{rows.length === 1 ? '' : 's'}</span>
           <div className="management-pagination" aria-label="Pagination">
@@ -322,6 +471,90 @@ function Users({ onNotice }) {
           </div>
         </div>
       </section>
+      {editingParishioner && (
+        <RecordEditorModal
+          resource="parishioners"
+          record={editingParishioner}
+          title="Parishioner"
+          fields={parishionerFields}
+          onClose={() => setEditingParishioner(null)}
+          onSaved={(updatedRecord) => {
+            setParishionerRecords((current) => current.map((record) => record.id === updatedRecord.id ? updatedRecord : record))
+            setEditingParishioner(null)
+            onNotice('Parishioner details updated.')
+          }}
+        />
+      )}
+      {teamEditor && (
+        <RecordEditorModal
+          resource="users"
+          record={teamEditor.record}
+          title="Pastoral Team Member"
+          fields={pastoralTeamFields}
+          onClose={() => setTeamEditor(null)}
+          onSaved={(updatedRecord) => {
+            const previousImageId = teamEditor.record?.data?.imageId
+            setTeamRecords((current) => teamEditor.record
+              ? current.map((record) => record.id === updatedRecord.id ? updatedRecord : record)
+              : [updatedRecord, ...current])
+            setTeamEditor(null)
+            onNotice('Pastoral team member saved.')
+            if (previousImageId && previousImageId !== updatedRecord.data.imageId) {
+              apiRequest(`/api/v1/media/${encodeURIComponent(previousImageId)}`, {
+                method: 'DELETE',
+                token: session?.token,
+              }).catch((error) => onNotice(`The member was saved, but the previous portrait could not be removed: ${error.message}`))
+            }
+          }}
+        />
+      )}
+      {deleteTarget && (
+        <div
+          className="delete-confirmation-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !deleting) {
+              setDeleteTarget(null)
+              setDeleteError('')
+            }
+          }}
+        >
+          <section
+            className="delete-confirmation-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-confirmation-title"
+            aria-describedby="delete-confirmation-description"
+          >
+            <h2 id="delete-confirmation-title">Delete {deleteTarget.type === 'user' ? 'user' : 'pastoral team member'}?</h2>
+            <p id="delete-confirmation-description">
+              This will permanently delete <strong>{deleteTarget.name}</strong>. This action cannot be undone.
+            </p>
+            {deleteError && <p className="delete-confirmation-error" role="alert">{deleteError}</p>}
+            <footer>
+              <button
+                type="button"
+                className="delete-confirmation-cancel"
+                autoFocus
+                disabled={deleting}
+                onClick={() => {
+                  setDeleteTarget(null)
+                  setDeleteError('')
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="delete-confirmation-submit"
+                disabled={deleting}
+                onClick={confirmDelete}
+              >
+                {deleting ? 'Deleting…' : 'Delete'}
+              </button>
+            </footer>
+          </section>
+        </div>
+      )}
     </section>
   )
 }

@@ -19,6 +19,8 @@
   color: #fff;
 }
 
+.contact-page-hero { min-height: 70%; }
+
 .contact-page-hero::after {
   content: '';
   height: 28px;
@@ -238,6 +240,19 @@
   font-size: 11px;
 }
 
+.contact-form-notice.success {
+  color: #236331;
+}
+
+.contact-form-notice.error {
+  color: #a7192a;
+}
+
+.contact-form-panel form > button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
 .contact-map-panel h2 {
   display: flex;
   align-items: center;
@@ -367,5 +382,12 @@
 
   .contact-quote p {
     font-size: 13px;
+  }
+}
+
+@media (max-width: 680px) {
+  .contact-page-hero {
+    min-height: 70%;
+    background-image: linear-gradient(90deg, rgba(4, 66, 39, .9), rgba(4, 66, 39, .45)), var(--contact-mobile-hero-image) center / cover no-repeat;
   }
 }

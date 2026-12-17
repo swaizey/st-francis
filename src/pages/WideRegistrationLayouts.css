@@ -1,0 +1,64 @@
+@media (min-width: 900px) {
+  .parishioner-page,
+  .login-page,
+  .registration-page {
+    width: 100%;
+    max-width: none;
+    margin-right: 0;
+    margin-left: 0;
+    box-shadow: none;
+  }
+
+  .parishioner-form {
+    width: min(calc(100% - 48px), 1440px);
+    max-width: 1440px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .login-content,
+  .registration-content {
+    width: min(100%, 1320px);
+    max-width: 1320px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 1100px) {
+  .parishioner-section:not(.compact-section) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 360px));
+    justify-content: start;
+    column-gap: 14px;
+  }
+
+  .parishioner-section:not(.compact-section) > legend,
+  .parishioner-section:not(.compact-section) > .family-members-list,
+  .parishioner-section:not(.compact-section) > .family-search-feedback,
+  .parishioner-section:not(.compact-section) > .existing-family-options,
+  .parishioner-section:not(.compact-section) > .add-family-member {
+    grid-column: 1 / -1;
+  }
+
+  .parishioner-section:not(.compact-section) > .profile-photo-picker {
+    grid-row: span 2;
+  }
+
+  .registration-form,
+  .login-form {
+    grid-template-columns: repeat(3, minmax(0, 320px));
+    justify-content: center;
+    align-items: start;
+    max-width: 1040px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .registration-submit,
+  .login-options,
+  .login-submit,
+  .login-form > [role='status'] {
+    grid-column: 1 / -1;
+  }
+}

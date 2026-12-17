@@ -9,6 +9,7 @@
 
 .news-events-hero {
   height: clamp(230px, 29vw, 310px);
+  min-height: 70%;
   display: flex;
   align-items: center;
   position: relative;
@@ -214,6 +215,18 @@
   gap: 9px;
 }
 
+.news-event-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid #eee3c5;
+  border-radius: 10px;
+  background: #fffdf6;
+  color: #596358;
+  font-size: 12px;
+  text-align: center;
+}
+
 .news-event-card {
   min-height: 69px;
   display: grid;
@@ -312,6 +325,7 @@
 @media (max-width: 760px) {
   .news-events-hero {
     height: 250px;
+    min-height: 70%;
     background-position: center, 65% center;
   }
 
@@ -341,6 +355,7 @@
 @media (max-width: 520px) {
   .news-events-hero {
     height: 205px;
+    min-height: 70%;
     padding: 20px 5%;
     background-position: center, 66% center;
   }

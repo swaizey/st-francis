@@ -1,24 +1,9 @@
-import { useMemo, useState } from 'react'
-import missalImage from '../assets/gallery1.png'
-import rosaryImage from '../assets/gallery2.png'
-import choirImage from '../assets/Festive Choir Singing in Church.png'
-import bishopImage from '../assets/gallery1.png'
+import { useEffect, useMemo, useState } from 'react'
+import { getSession } from '../auth.js'
+import { loadAdminRecords } from './adminData.js'
+import ContentForm from './ContentForm.jsx'
+import RecordEditorModal from './RecordEditorModal.jsx'
 import './Activity.css'
-
-const activities = [
-  { id: 1, title: 'Parish Retreat', date: 'Dec 14, 2026', month: 'December', time: '8:00 AM – 4:00 PM', location: 'Parish Hall', status: 'Upcoming', image: missalImage },
-  { id: 2, title: 'Rosary Procession', date: 'Dec 21, 2026', month: 'December', time: '6:00 PM – 7:00 PM', location: 'Church Grounds', status: 'Upcoming', image: rosaryImage },
-  { id: 3, title: 'Christmas Mass', date: 'Dec 25, 2026', month: 'December', time: '9:00 AM – 12:00 PM', location: 'Main Church', status: 'Upcoming', image: choirImage },
-  { id: 4, title: 'Healing Mass', date: 'Dec 28, 2026', month: 'December', time: '7:00 AM – 9:00 AM', location: 'Main Church', status: 'Ongoing', image: bishopImage },
-  { id: 5, title: 'Youth Day', date: 'Jan 10, 2027', month: 'January', time: '9:00 AM – 12:00 PM', location: 'Parish Hall', status: 'Planned', image: choirImage },
-  { id: 6, title: 'New Year Thanksgiving', date: 'Jan 01, 2027', month: 'January', time: '10:00 AM – 12:00 PM', location: 'Main Church', status: 'Upcoming', image: missalImage },
-  { id: 7, title: 'Parish Council Meeting', date: 'Nov 22, 2026', month: 'November', time: '2:00 PM – 4:00 PM', location: 'Parish Office', status: 'Completed', image: bishopImage },
-  { id: 8, title: 'All Saints Day Mass', date: 'Nov 01, 2026', month: 'November', time: '9:00 AM – 11:00 AM', location: 'Main Church', status: 'Completed', image: missalImage },
-  { id: 9, title: 'Harvest Thanksgiving', date: 'Oct 18, 2026', month: 'October', time: '8:00 AM – 12:00 PM', location: 'Main Church', status: 'Completed', image: choirImage },
-  { id: 10, title: 'Family Prayer Day', date: 'Oct 04, 2026', month: 'October', time: '3:00 PM – 5:00 PM', location: 'Parish Hall', status: 'Completed', image: rosaryImage },
-  { id: 11, title: 'Parish Cleanup', date: 'Sep 19, 2026', month: 'September', time: '7:00 AM – 10:00 AM', location: 'Church Grounds', status: 'Completed', image: bishopImage },
-  { id: 12, title: 'Catechist Formation', date: 'Sep 06, 2026', month: 'September', time: '1:00 PM – 3:00 PM', location: 'Parish Hall', status: 'Completed', image: missalImage },
-]
 
 const iconPaths = {
   calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18m4 4h.01M8 18h.01M12 14h.01M16 14h.01" /></>,
@@ -58,13 +43,67 @@ function exportCsv(rows) {
   URL.revokeObjectURL(url)
 }
 
+const activityFields = [
+  { name: 'title', label: 'Activity name', required: true, maxLength: 160 },
+  { name: 'date', label: 'Date', type: 'date', required: true },
+  { name: 'time', label: 'Time', type: 'time' },
+  { name: 'location', label: 'Location', maxLength: 160 },
+  { name: 'status', label: 'Status', type: 'select', options: ['Upcoming', 'Ongoing', 'Planned', 'Completed'] },
+  { name: 'description', label: 'Description', type: 'textarea', wide: true, maxLength: 2000 },
+]
+
 function Activity({ onNotice }) {
+  const session = getSession()
+  const now = new Date()
+  const todayValue = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  const [records, setRecords] = useState([])
+  const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState('All Status')
   const [monthFilter, setMonthFilter] = useState('All Months')
   const [page, setPage] = useState(1)
   const [upcomingStart, setUpcomingStart] = useState(0)
+  const [showEventForm, setShowEventForm] = useState(false)
+  const [selectedCategory, setSelectedCategory] = useState(null)
+  const [editingActivity, setEditingActivity] = useState(null)
   const pageSize = 5
-  const months = useMemo(() => [...new Set(activities.map((activity) => activity.month))], [])
+  useEffect(() => {
+    let active = true
+    loadAdminRecords('activities', session.token)
+      .then((items) => {
+        if (active) setRecords(items)
+      })
+      .catch((error) => {
+        if (active) onNotice(error.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [onNotice, session.token])
+
+  const activities = useMemo(() => records.map(({ id, data }) => {
+    const rawDate = data.date || data.eventDate || ''
+    const isIsoDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+    const parsedDate = new Date(isIsoDate ? `${rawDate}T00:00:00` : rawDate)
+    const hasDate = rawDate && !Number.isNaN(parsedDate.getTime())
+    const savedStatus = ['Completed', 'Ongoing', 'Planned', 'Upcoming'].includes(data.status) ? data.status : ''
+    const dateValue = hasDate ? (isIsoDate ? rawDate : parsedDate.toISOString().slice(0, 10)) : ''
+    const status = savedStatus || (dateValue && dateValue < todayValue ? 'Completed' : 'Upcoming')
+    return {
+      id,
+      title: data.title || data.name || 'Untitled activity',
+      date: hasDate ? parsedDate.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) : 'Date not set',
+      dateValue,
+      month: hasDate ? parsedDate.toLocaleDateString('en-US', { month: 'long' }) : 'Date not set',
+      time: data.time || 'Time not provided',
+      location: data.location || data.venue || 'Location not provided',
+      status,
+      description: data.description || '',
+    }
+  }), [records, todayValue])
+  const months = useMemo(() => [...new Set(activities.map((activity) => activity.month))], [activities])
   const filteredActivities = activities.filter((activity) => (
     (statusFilter === 'All Status' || activity.status === statusFilter)
     && (monthFilter === 'All Months' || activity.month === monthFilter)
@@ -72,14 +111,51 @@ function Activity({ onNotice }) {
   const pageCount = Math.max(1, Math.ceil(filteredActivities.length / pageSize))
   const currentPage = Math.min(page, pageCount)
   const visibleActivities = filteredActivities.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-  const upcomingActivities = activities.filter((activity) => activity.status !== 'Completed')
+  const upcomingActivities = activities.filter((activity) => (
+    activity.status === 'Upcoming' && activity.dateValue && activity.dateValue >= todayValue
+  ))
   const upcomingVisible = upcomingActivities.slice(upcomingStart, upcomingStart + 4)
   const summary = [
-    { label: 'Total Activities', value: activities.length, icon: 'calendar', color: 'red' },
-    { label: 'Completed', value: 8, icon: 'check', color: 'green' },
-    { label: 'Upcoming', value: 3, icon: 'clock', color: 'orange' },
-    { label: 'Ongoing', value: 1, icon: 'people', color: 'purple' },
+    { label: 'Total Activities', value: loading ? '…' : activities.length, category: 'All', icon: 'calendar', color: 'red' },
+    { label: 'Completed', value: loading ? '…' : activities.filter((activity) => activity.status === 'Completed').length, category: 'Completed', icon: 'check', color: 'green' },
+    { label: 'Upcoming', value: loading ? '…' : upcomingActivities.length, category: 'Upcoming', icon: 'clock', color: 'orange' },
+    { label: 'Ongoing', value: loading ? '…' : activities.filter((activity) => activity.status === 'Ongoing').length, category: 'Ongoing', icon: 'people', color: 'purple' },
   ]
+  const categoryActivities = selectedCategory === 'All'
+    ? activities
+    : activities.filter((activity) => activity.status === selectedCategory)
+
+  const openActivityEditor = (activity) => {
+    setEditingActivity(records.find((record) => record.id === activity.id) || null)
+  }
+  const renderActivityCard = (activity) => (
+    <article
+      className="activity-event-card"
+      key={activity.id}
+      role="button"
+      tabIndex={0}
+      aria-label={`Edit ${activity.title}`}
+      onClick={() => openActivityEditor(activity)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          openActivityEditor(activity)
+        }
+      }}
+    >
+      <div className="activity-event-card-date">
+        <ActivityIcon name="calendar" size={18} />
+        <time dateTime={activity.dateValue}>{activity.date}</time>
+      </div>
+      <div className="activity-event-card-copy">
+        <h3>{activity.title}</h3>
+        <p>{activity.description || 'No description provided.'}</p>
+        <div><span><ActivityIcon name="clock" size={14} />{activity.time}</span><span>{activity.location}</span></div>
+      </div>
+      <span className={`activity-status ${activity.status.toLowerCase()}`}><i />{activity.status}</span>
+      <ActivityIcon name="edit" size={17} />
+    </article>
+  )
 
   const updateStatusFilter = (value) => {
     setStatusFilter(value)
@@ -91,8 +167,6 @@ function Activity({ onNotice }) {
     setPage(1)
   }
 
-  const showActivityNotice = (message) => onNotice(`${message} is not connected yet.`)
-
   return (
     <section className="activity-management">
       <div className="activity-management-heading">
@@ -103,21 +177,45 @@ function Activity({ onNotice }) {
             <p>Manage parish activities and programmes</p>
           </div>
         </div>
-        <button className="activity-add-button" type="button" onClick={() => showActivityNotice('Activity creation')}>
+        <button className="activity-add-button" type="button" onClick={() => setShowEventForm(true)}>
           <ActivityIcon name="add" size={20} />Add Activity
         </button>
       </div>
 
       <section className="stat-grid activity-stat-grid" aria-label="Activity summary">
         {summary.map((stat) => (
-          <article className={`stat-card ${stat.color}`} key={stat.label}>
+          <button
+            className={`stat-card activity-stat-button ${stat.color}`}
+            key={stat.label}
+            type="button"
+            aria-label={`Show ${stat.label.toLowerCase()}`}
+            onClick={() => setSelectedCategory(stat.category)}
+          >
             <span className="stat-icon"><ActivityIcon name={stat.icon} size={27} /></span>
             <div className="stat-copy"><strong>{stat.value}</strong><span>{stat.label}</span></div>
             <span className="stat-bars" aria-hidden="true"><i /><i /><i /><i /></span>
-          </article>
+          </button>
         ))}
       </section>
 
+      {selectedCategory !== null ? (
+        <section className="activity-category-view panel" aria-labelledby="activity-category-title">
+          <header>
+            <button type="button" onClick={() => setSelectedCategory(null)}>
+              <ActivityIcon name="back" size={17} /> Back to Parish Activities
+            </button>
+            <div>
+              <h2 id="activity-category-title">{selectedCategory === 'All' ? 'All Activities' : `${selectedCategory} Activities`}</h2>
+              <p>{categoryActivities.length} event{categoryActivities.length === 1 ? '' : 's'}</p>
+            </div>
+          </header>
+          <div className="activity-event-list">
+            {categoryActivities.map(renderActivityCard)}
+            {!loading && categoryActivities.length === 0 && <p className="activity-empty">No activities in this category yet.</p>}
+          </div>
+        </section>
+      ) : (
+      <>
       <section className="upcoming-activities-panel panel" aria-label="Upcoming activities">
         <header className="activity-section-header">
           <div><ActivityIcon name="calendar" size={21} /><h2>Upcoming Activities</h2></div>
@@ -141,20 +239,21 @@ function Activity({ onNotice }) {
               return (
                 <article className="upcoming-activity-card" key={activity.id}>
                   <div className="upcoming-activity-image">
-                    <img src={activity.image} alt="" />
+                    <span className="activity-image-placeholder"><ActivityIcon name="calendar" size={30} /></span>
                     <time><span>{month.replace(',', '').toUpperCase()}</span><strong>{day.replace(',', '')}</strong></time>
                   </div>
                   <div className="upcoming-activity-copy">
                     <h3>{activity.title}</h3>
                     <p><ActivityIcon name="clock" size={14} />{activity.time}</p>
                     <p><span className="activity-location-marker" aria-hidden="true">●</span>{activity.location}</p>
-                    <button type="button" onClick={() => showActivityNotice(`Details for ${activity.title}`)}>
+                    <button type="button" onClick={() => openActivityEditor(activity)}>
                       View Details <ActivityIcon name="arrow" size={15} />
                     </button>
                   </div>
                 </article>
               )
             })}
+            {!loading && upcomingActivities.length === 0 && <p className="activity-empty">No upcoming activities.</p>}
           </div>
           <button
             className="activity-carousel-arrow next"
@@ -194,42 +293,10 @@ function Activity({ onNotice }) {
             <button type="button" onClick={() => exportCsv(filteredActivities)}><ActivityIcon name="download" size={16} />Export</button>
           </div>
         </header>
-        <div className="activity-table-scroll">
-          <table className="activity-table">
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col">Activity Name</th>
-                <th scope="col">Date</th>
-                <th scope="col">Time</th>
-                <th scope="col">Location</th>
-                <th scope="col">Status</th>
-                <th scope="col">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleActivities.map((activity, index) => (
-                <tr key={activity.id}>
-                  <td>{(currentPage - 1) * pageSize + index + 1}</td>
-                  <td className="activity-table-name">{activity.title}</td>
-                  <td>{activity.date}</td>
-                  <td>{activity.time}</td>
-                  <td>{activity.location}</td>
-                  <td><span className={`activity-status ${activity.status.toLowerCase()}`}><i />{activity.status}</span></td>
-                  <td>
-                    <div className="activity-row-actions">
-                      <button type="button" aria-label={`View ${activity.title}`} onClick={() => showActivityNotice(`Viewing ${activity.title}`)}><ActivityIcon name="eye" size={16} /></button>
-                      <button type="button" aria-label={`Edit ${activity.title}`} onClick={() => showActivityNotice(`Editing ${activity.title}`)}><ActivityIcon name="edit" size={16} /></button>
-                      <button type="button" aria-label={`Delete ${activity.title}`} onClick={() => showActivityNotice(`Deleting ${activity.title}`)}><ActivityIcon name="trash" size={16} /></button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {visibleActivities.length === 0 && (
-                <tr><td className="activity-empty" colSpan={7}>No activities match these filters.</td></tr>
-              )}
-            </tbody>
-          </table>
+        <div className="activity-event-list">
+          {loading && <p className="activity-empty">Loading activities…</p>}
+          {!loading && visibleActivities.map(renderActivityCard)}
+          {!loading && visibleActivities.length === 0 && <p className="activity-empty">No activities match these filters.</p>}
         </div>
         <footer className="activity-table-footer">
           <span>Showing {filteredActivities.length ? `${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, filteredActivities.length)}` : '0'} of {filteredActivities.length} activities</span>
@@ -250,6 +317,33 @@ function Activity({ onNotice }) {
           </nav>
         </footer>
       </section>
+      </>
+      )}
+      {showEventForm && (
+        <ContentForm
+          type="event"
+          onClose={() => setShowEventForm(false)}
+          onCreated={(record) => {
+            setRecords((current) => [record, ...current])
+            setUpcomingStart(0)
+            onNotice('Event added successfully.')
+          }}
+        />
+      )}
+      {editingActivity && (
+        <RecordEditorModal
+          resource="activities"
+          record={editingActivity}
+          title="Activity"
+          fields={activityFields}
+          onClose={() => setEditingActivity(null)}
+          onSaved={(updatedRecord) => {
+            setRecords((current) => current.map((record) => record.id === updatedRecord.id ? updatedRecord : record))
+            setEditingActivity(null)
+            onNotice('Activity details updated.')
+          }}
+        />
+      )}
     </section>
   )
 }

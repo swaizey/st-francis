@@ -535,7 +535,7 @@
 .societies-shell .mobile-nav-list>a { color:#073d1c; }
 .societies-shell .mobile-nav-about { background:linear-gradient(100deg,#075321,#003d18); }
 .societies-page { width:100%; min-height:0; margin:0; padding:0 4% 36px; color:#17301f; background:#fbf6e8; box-shadow:none; }
-.societies-hero { height:min(68vh,620px); min-height:390px; margin:0 -4.17%; background-image:linear-gradient(90deg,rgba(2,43,18,.94) 0%,rgba(3,55,23,.78) 38%,rgba(3,55,23,.18) 72%,rgba(3,55,23,.04) 100%),var(--societies-hero-image); background-position:center,center 46%; background-size:cover,cover; }
+.societies-hero { height:min(68%,620px); min-height:70%; margin:0 -4.17%; background-image:linear-gradient(90deg,rgba(2,43,18,.94) 0%,rgba(3,55,23,.78) 38%,rgba(3,55,23,.18) 72%,rgba(3,55,23,.04) 100%),var(--societies-hero-image); background-position:center,center 46%; background-size:cover,cover; }
 .societies-hero-copy { top:auto; right:auto; bottom:10%; left:max(8%,calc((100vw - 1180px)/2)); padding:0; border-radius:0; background:transparent; text-align:left; backdrop-filter:none; }
 .societies-hero-copy h1 { color:#fffaf0; font-size:clamp(46px,6vw,70px); }
 .societies-hero-copy p { margin-top:12px; color:#f1d58d; font-size:clamp(17px,2.2vw,23px); }
@@ -560,7 +560,7 @@
 .join-society-form > p { color:#536052; }
 @keyframes societies-drawer-in { from { transform:translateX(-100%); } to { transform:translateX(0); } }
 @media(max-width:760px) {
- .societies-hero { height:430px; min-height:0; margin:0 -4.35%; background-image:linear-gradient(180deg,rgba(2,43,18,.08) 0%,rgba(2,43,18,.25) 35%,rgba(2,43,18,.94) 100%),var(--societies-hero-image); background-position:center,65% 42%; background-size:cover,cover; }
+ .societies-hero { height:430px; min-height:70%; margin:0 -4.35%; background-image:linear-gradient(180deg,rgba(2,43,18,.08) 0%,rgba(2,43,18,.25) 35%,rgba(2,43,18,.94) 100%),var(--societies-mobile-hero-image); background-position:center,65% 42%; background-size:cover,cover; }
  .societies-hero-copy { bottom:9%; left:6%; }
  .society-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
  .society-card-photo { height:clamp(135px,30vw,195px); }
@@ -568,7 +568,7 @@
 }
 @media(max-width:600px) {
  .societies-page { padding:0 12px 28px; }
- .societies-hero { height:390px; margin:0 -12px; }
+ .societies-hero { height:390px; min-height:70%; margin:0 -12px; }
  .societies-hero-copy h1 { font-size:clamp(42px,11vw,52px); }
  .societies-hero-copy p { margin-top:8px; font-size:16px; }
  .society-categories { justify-content:flex-start; flex-wrap:nowrap; margin-bottom:12px; padding-top:11px; }

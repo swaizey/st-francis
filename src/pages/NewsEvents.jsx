@@ -1,32 +1,30 @@
 import { Link } from 'react-router-dom'
+import useUpcomingEvents from '../hooks/useUpcomingEvents.js'
 import { announcements } from '../parishContent.js'
 import heroImage from '../assets/homehero.png'
+import mobileHeroImage from '../assets/homeheromobile.png'
 import eventImage from '../assets/gallery1.png'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import './NewsEvents.css'
 
-const upcomingEvents = [
-  { month: 'DEC', day: '25', title: 'Christmas Celebration', time: '9:00 AM – 12:00 PM' },
-  { month: 'DEC', day: '31', title: 'Watch Night Service', time: '10:00 PM – 12:00 AM' },
-  { month: 'JAN', day: '01', title: 'Solemnity of Mary, Mother of God', time: 'Mass at 9:00 AM' },
-  { month: 'JAN', day: '06', title: 'Epiphany of the Lord', time: 'Mass at 9:00 AM' },
-]
-
 const getNewsDateParts = (dateTime) => {
-  const [, month, day] = dateTime.split('-')
+  const [, month, day] = (dateTime || '').split('-')
   const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
-  return { month: monthNames[Number(month) - 1], day }
+  return { month: monthNames[Number(month) - 1] || '', day: day || '' }
 }
 
-const NewsEvents = () => (
-  <div className="app-shell news-events-page">
+const NewsEvents = () => {
+  const { events: upcomingEvents, loading: loadingEvents, error: eventsError } = useUpcomingEvents()
+
+  return (
+    <div className="app-shell news-events-page">
     <SiteHeader activePage="news" />
     <main>
       <section
         className="news-events-hero"
-        style={{ '--news-events-hero-image': `url(${heroImage})` }}
+        style={{ '--news-events-hero-image': `url(${heroImage})`, '--news-events-mobile-hero-image': `url(${mobileHeroImage})` }}
       >
         <div className="news-events-hero-copy">
           <h1>News &amp; Events</h1>
@@ -75,16 +73,16 @@ const NewsEvents = () => (
             <Link to="/announcements">View Calendar <span aria-hidden="true">→</span></Link>
           </header>
           <div className="news-event-list">
+            {loadingEvents && <p className="news-event-empty" role="status">Loading upcoming events…</p>}
+            {!loadingEvents && eventsError && <p className="news-event-empty" role="alert">Upcoming events could not be loaded: {eventsError}</p>}
             {upcomingEvents.map((event) => (
-              <Link to="/announcements" className="news-event-card" key={event.title}>
-                <time><span>{event.month}</span><strong>{event.day}</strong></time>
-                <span className="news-event-copy">
-                  <strong>{event.title}</strong>
-                  <small>{event.time}</small>
-                </span>
+              <Link to="/announcements" className="news-event-card" key={event.id}>
+                <time dateTime={event.date}><span>{getNewsDateParts(event.date).month}</span><strong>{getNewsDateParts(event.date).day}</strong></time>
+                <span className="news-event-copy"><strong>{event.title}</strong><small>{[event.time, event.location].filter(Boolean).join(' · ') || 'Time to be announced'}</small></span>
                 <span className="news-event-calendar" aria-hidden="true">▦</span>
               </Link>
             ))}
+            {!loadingEvents && !eventsError && upcomingEvents.length === 0 && <p className="news-event-empty">No upcoming events have been scheduled.</p>}
           </div>
         </section>
       </section>
@@ -99,6 +97,7 @@ const NewsEvents = () => (
     </main>
     <Footer />
   </div>
-)
+  )
+}
 
 export default NewsEvents

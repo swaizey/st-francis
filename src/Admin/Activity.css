@@ -66,6 +66,143 @@
   min-height: 82px;
 }
 
+.activity-stat-button {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow .16s ease, transform .16s ease;
+}
+
+.activity-stat-button:hover,
+.activity-stat-button:focus-visible {
+  outline: 0;
+  box-shadow: 0 7px 17px rgba(106, 56, 35, .12);
+  transform: translateY(-2px);
+}
+
+.activity-category-view {
+  overflow: hidden;
+}
+
+.activity-category-view > header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 15px;
+  border-bottom: 1px solid #f1e2d5;
+}
+
+.activity-category-view > header > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #efd9c5;
+  border-radius: 9px;
+  background: #fffdf9;
+  color: #8e1c28;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.activity-category-view > header h2 {
+  margin: 0;
+  color: #8d1725;
+  font-family: var(--font-heading);
+  font-size: 19px;
+}
+
+.activity-category-view > header p {
+  margin: 3px 0 0;
+  color: #69616a;
+  font-size: 11px;
+}
+
+.activity-event-list {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+
+.activity-event-card {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(105px, .7fr) minmax(0, 1.8fr) auto 18px;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  border: 1px solid #f1e2d5;
+  border-radius: 12px;
+  background: #fffdf9;
+  cursor: pointer;
+  transition: box-shadow .16s ease, transform .16s ease;
+}
+
+.activity-event-card:hover,
+.activity-event-card:focus-visible {
+  outline: 0;
+  box-shadow: 0 6px 15px rgba(106, 56, 35, .1);
+  transform: translateY(-1px);
+}
+
+.activity-event-card-date {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #8e1c28;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.activity-event-card-date time {
+  color: #4d4143;
+}
+
+.activity-event-card-copy {
+  min-width: 0;
+}
+
+.activity-event-card-copy h3 {
+  overflow: hidden;
+  margin: 0 0 4px;
+  color: #28273a;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-event-card-copy > p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0 6px;
+  color: #61595d;
+  font-size: 10px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.activity-event-card-copy > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  color: #61595d;
+  font-size: 10px;
+}
+
+.activity-event-card-copy > div > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.activity-event-card > svg {
+  color: #8e1c28;
+}
+
 .upcoming-activities-panel {
   margin-bottom: 14px;
 }
@@ -134,7 +271,7 @@
   height: 95px;
   position: relative;
   overflow: hidden;
-  background: #e9d7bd;
+  background: linear-gradient(135deg, #f8ebd9, #e8d5bb);
 }
 
 .upcoming-activity-image::after {
@@ -145,17 +282,11 @@
   pointer-events: none;
 }
 
-.upcoming-activity-image img {
-  width: 100%;
+.activity-image-placeholder {
   height: 100%;
-  display: block;
-  object-fit: cover;
-  object-position: center;
-  transition: transform .2s ease;
-}
-
-.upcoming-activity-card:hover .upcoming-activity-image img {
-  transform: scale(1.035);
+  display: grid;
+  place-items: center;
+  color: #a7192a;
 }
 
 .upcoming-activity-image time {
@@ -582,6 +713,10 @@
     gap: 9px;
   }
 
+  .activity-stat-button {
+    padding: 9px;
+  }
+
   .upcoming-activities-content {
     padding-right: 32px;
     padding-left: 32px;
@@ -614,6 +749,30 @@
   .activity-table-controls label,
   .activity-table-controls > button {
     flex: 1;
+  }
+
+  .activity-event-card {
+    grid-template-columns: minmax(0, 1fr) auto 16px;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .activity-event-card-date {
+    grid-column: 1 / -1;
+  }
+
+  .activity-event-card-copy {
+    grid-column: 1 / 2;
+  }
+
+  .activity-event-card > .activity-status {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .activity-event-card > svg {
+    grid-column: 3;
+    grid-row: 2;
   }
 }
 

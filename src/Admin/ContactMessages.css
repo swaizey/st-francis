@@ -1,0 +1,185 @@
+.admin-contact-messages {
+  min-width: 0;
+}
+
+.admin-contact-messages-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 3px 17px;
+}
+
+.admin-contact-messages-heading h1 {
+  margin: 0;
+  color: #8d1725;
+  font-family: var(--font-heading);
+  font-size: clamp(29px, 3vw, 36px);
+}
+
+.admin-contact-messages-heading p {
+  margin: 4px 0 0;
+  color: #69616a;
+  font-size: 13px;
+}
+
+.admin-contact-message-counts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #6a5a5a;
+  font-size: 11px;
+}
+
+.admin-contact-message-counts span,
+.admin-contact-message-counts strong {
+  padding: 7px 10px;
+  border-radius: 18px;
+  background: #fffdf9;
+}
+
+.admin-contact-message-counts strong {
+  background: #fff0df;
+  color: #8d1725;
+}
+
+.admin-contact-message-list {
+  display: grid;
+  gap: 11px;
+}
+
+.admin-contact-message-card {
+  padding: 15px;
+  border: 1px solid #f1e2d5;
+  border-radius: 13px;
+  background: #fffdf9;
+  box-shadow: 0 3px 9px rgba(106, 56, 35, .055);
+}
+
+.admin-contact-message-card.unread {
+  border-left: 4px solid #a7192a;
+}
+
+.admin-contact-message-card > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-contact-message-card h2 {
+  margin: 0 0 3px;
+  color: #292536;
+  font-size: 15px;
+}
+
+.admin-contact-message-card time {
+  color: #766b6c;
+  font-size: 10px;
+}
+
+.admin-contact-message-status {
+  padding: 5px 9px;
+  border-radius: 15px;
+  background: #eef3ee;
+  color: #4d7154;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.admin-contact-message-status.unread {
+  background: #fff0ed;
+  color: #9b1c29;
+}
+
+.admin-contact-message-sender {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin-top: 10px;
+  font-size: 11px;
+}
+
+.admin-contact-message-sender a {
+  color: #8d1725;
+  text-decoration: none;
+}
+
+.admin-contact-message-sender a:hover {
+  text-decoration: underline;
+}
+
+.admin-contact-message-body {
+  margin: 12px 0;
+  color: #40393e;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-contact-message-card > footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 9px;
+  border-top: 1px solid #f2e7dc;
+}
+
+.admin-contact-message-card > footer button,
+.admin-contact-messages-pagination button {
+  min-height: 32px;
+  padding: 7px 11px;
+  border: 1px solid #e8d8ca;
+  border-radius: 8px;
+  background: #fff;
+  color: #8d1725;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-contact-message-card > footer button:disabled,
+.admin-contact-messages-pagination button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.admin-contact-messages-empty,
+.admin-contact-messages-error {
+  margin: 0;
+  padding: 28px;
+  border-radius: 11px;
+  background: #fffdf9;
+  color: #766465;
+  text-align: center;
+}
+
+.admin-contact-messages-error {
+  margin-bottom: 12px;
+  border: 1px solid #ecc8be;
+  background: #fff3ef;
+  color: #8b2631;
+}
+
+.admin-contact-messages-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  color: #50484d;
+  font-size: 11px;
+}
+
+.admin-contact-messages-pagination > div {
+  display: flex;
+  gap: 7px;
+}
+
+@media (max-width: 520px) {
+  .admin-contact-messages-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

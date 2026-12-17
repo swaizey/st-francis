@@ -1,8 +1,8 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
-import { clearSession } from '../auth.js'
+import { authGet, clearSession, getSession } from '../auth.js'
 import './Profile.css'
 
 const ProfileIcon = ({ name }) => {
@@ -35,7 +35,39 @@ const ProfileIcon = ({ name }) => {
 }
 
 const Profile = () => {
+  const navigate = useNavigate()
+  const session = getSession()
+  const [user, setUser] = useState(session?.user)
+  const [failedPictureUrl, setFailedPictureUrl] = useState('')
   const [notice, setNotice] = useState('')
+
+  useEffect(() => {
+    if (!session?.token) return
+
+    authGet('me', session.token)
+      .then((result) => setUser(result.user))
+      .catch((error) => {
+        if (error.status === 401) {
+          clearSession()
+          navigate('/admin/login', { replace: true })
+          return
+        }
+        setNotice(error.message)
+      })
+  }, [navigate, session?.token])
+
+  const fullName = user?.fullName || 'Parishioner'
+  const initials = fullName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('')
+  const role = user?.role === 'super_admin'
+    ? 'Super Administrator'
+    : user?.role === 'admin'
+      ? 'Administrator'
+      : 'Member'
 
   return (
     <div className="app-shell profile-shell">
@@ -44,9 +76,18 @@ const Profile = () => {
       <section className="profile-hero" aria-label="Parish landscape" />
 
       <header className="profile-identity">
-        <div className="profile-avatar" aria-label="Adigwe Patrick profile initials">AP</div>
-        <h1>Adigwe Patrick</h1>
-        <p>Member</p>
+        <div className="profile-avatar" role="img" aria-label={`${fullName} profile picture`}>
+          {user?.pictureUrl && failedPictureUrl !== user.pictureUrl ? (
+            <img
+              src={user.pictureUrl}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={() => setFailedPictureUrl(user.pictureUrl)}
+            />
+          ) : initials}
+        </div>
+        <h1>{fullName}</h1>
+        <p>{role}</p>
       </header>
 
       <div className="profile-content">
@@ -60,18 +101,18 @@ const Profile = () => {
           </div>
 
           <dl className="profile-details-list">
-            <div className="profile-detail-row">
-              <ProfileIcon name="email" />
-              <div><dt>Email Address</dt><dd>patrick.adigwe@gmail.com</dd></div>
-            </div>
-            <div className="profile-detail-row">
-              <ProfileIcon name="phone" />
-              <div><dt>Phone Number</dt><dd>0803 123 4567</dd></div>
-            </div>
-            <div className="profile-detail-row">
-              <ProfileIcon name="address" />
-              <div><dt>Address</dt><dd>123 Church Street, Onitsha, Anambra State</dd></div>
-            </div>
+            {user?.email && (
+              <div className="profile-detail-row">
+                <ProfileIcon name="email" />
+                <div><dt>Email Address</dt><dd>{user.email}</dd></div>
+              </div>
+            )}
+            {user?.phone && (
+              <div className="profile-detail-row">
+                <ProfileIcon name="phone" />
+                <div><dt>Phone Number</dt><dd>{user.phone}</dd></div>
+              </div>
+            )}
           </dl>
         </section>
 
@@ -81,11 +122,18 @@ const Profile = () => {
             <span className="profile-action-copy"><strong>Chat</strong><small>Get in touch with the parish</small></span>
             <ProfileIcon name="chevron" />
           </button>
-          <Link className="profile-action" to="/login" onClick={clearSession}>
+          <button
+            type="button"
+            className="profile-action"
+            onClick={() => {
+              clearSession()
+              navigate('/admin/login', { replace: true })
+            }}
+          >
             <ProfileIcon name="logout" />
             <span className="profile-action-copy"><strong>Log Out</strong><small>Sign out from your account</small></span>
             <ProfileIcon name="chevron" />
-          </Link>
+          </button>
         </div>
 
         {notice && <p className="profile-notice" role="status">{notice}</p>}

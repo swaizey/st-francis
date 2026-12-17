@@ -7,7 +7,7 @@
 }
 
 .mass-services-hero {
-  min-height: 270px;
+  min-height: 70%;
   height: clamp(250px, 33vw, 350px);
   display: flex;
   align-items: center;
@@ -145,6 +145,25 @@
   line-height: 1.4;
 }
 
+.mass-time-card .mass-time-schedule {
+  white-space: pre-line;
+}
+
+.mass-schedule-feedback {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 18px;
+  color: #4a5749;
+  text-align: center;
+}
+
+.mass-schedule-feedback.is-error {
+  border: 1px solid #ecc8be;
+  border-radius: 10px;
+  background: #fff3ef;
+  color: #8b2631;
+}
+
 .sacraments-section {
   max-width: 1320px;
   display: grid;
@@ -176,15 +195,23 @@
   font-size: clamp(25px, 3.2vw, 33px);
 }
 
+.sacrament-schedule-intro {
+  max-width: 480px;
+  margin: 7px auto 0;
+  color: #596354;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .sacrament-list {
   display: grid;
   gap: 8px;
 }
 
 .sacrament-card {
-  min-height: 55px;
+  min-height: 76px;
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
+  grid-template-columns: 52px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   padding: 5px 12px 5px 0;
@@ -228,6 +255,36 @@
   font-family: 'Playfair Display', Georgia, serif;
   font-size: 10px;
   font-style: italic;
+}
+
+.sacrament-card .sacrament-schedule {
+  margin-top: 5px;
+  color: #07552c;
+  font-family: inherit;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.sacrament-appointment-link {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 5px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: var(--mass-green);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sacrament-appointment-link:hover {
+  background: #043e20;
 }
 
 .sacrament-card a {
@@ -292,7 +349,7 @@
 @media (max-width: 760px) {
   .mass-services-hero {
     height: 300px;
-    min-height: 0;
+    min-height: 70%;
     padding: 26px 5%;
     background-position: center, 60% center;
   }
@@ -324,6 +381,7 @@
 @media (max-width: 480px) {
   .mass-services-hero {
     height: 250px;
+    min-height: 70%;
     background-position: center, 62% center;
   }
 
@@ -345,7 +403,7 @@
   }
 
   .sacrament-card {
-    grid-template-columns: 46px minmax(0, 1fr) auto;
+    grid-template-columns: 46px minmax(0, 1fr);
     gap: 7px;
     padding-right: 8px;
   }
@@ -362,6 +420,10 @@
   .sacrament-card p,
   .sacrament-card a {
     font-size: 9px;
+  }
+
+  .sacrament-card .sacrament-schedule {
+    font-size: 10px;
   }
 
   .adoration-banner {

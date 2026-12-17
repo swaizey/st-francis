@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import heroImage from '../assets/homehero.png'
+import mobileHeroImage from '../assets/homeheromobile.png'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import ParishLogo from '../components/ParishLogo.jsx'
@@ -171,7 +172,7 @@ const ParishActivities = () => {
         </button>
       </header>
 
-      <section className="activities-hero" aria-label="Parish activities" style={{ '--activities-hero-image': `url(${heroImage})` }}>
+      <section className="activities-hero" aria-label="Parish activities" style={{ '--activities-hero-image': `url(${heroImage})`, '--activities-mobile-hero-image': `url(${mobileHeroImage})` }}>
         <div className="activities-hero-copy"><h1>Parish Activities</h1><p>Together in Faith,<br />Growing in Christ</p></div>
       </section>
 

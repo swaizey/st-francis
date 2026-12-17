@@ -1,0 +1,267 @@
+.admin-mass-schedule {
+  min-width: 0;
+}
+
+.admin-mass-schedule-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 3px 17px;
+}
+
+.admin-mass-schedule-heading h1 {
+  margin: 0;
+  color: #8d1725;
+  font-family: var(--font-heading);
+  font-size: clamp(29px, 3vw, 36px);
+}
+
+.admin-mass-schedule-heading p {
+  margin: 4px 0 0;
+  color: #69616a;
+  font-size: 13px;
+}
+
+.admin-mass-schedule-heading > button,
+.admin-mass-schedule-card footer button {
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid #981725;
+  border-radius: 9px;
+  background: #981725;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-mass-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.admin-mass-schedule-card {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #f1e2d5;
+  border-radius: 13px;
+  background: #fffdf9;
+  box-shadow: 0 3px 9px rgba(106, 56, 35, .055);
+}
+
+.admin-mass-schedule-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-mass-schedule-card-heading > span {
+  min-width: 40px;
+  min-height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff0df;
+  color: #8d1725;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.admin-mass-schedule-card-heading h2 {
+  margin: 0;
+  color: #292536;
+  font-size: 14px;
+}
+
+.admin-mass-schedule-card-heading small {
+  color: #766b6c;
+  font-size: 10px;
+}
+
+.admin-mass-schedule-card > p {
+  min-height: 45px;
+  margin: 0;
+  color: #4a454b;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.admin-mass-schedule-card footer {
+  display: flex;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #f2e7dc;
+}
+
+.admin-mass-schedule-card footer button:last-child {
+  border-color: #e7d8ce;
+  background: #fff;
+  color: #8d1725;
+}
+
+.admin-mass-schedule-empty,
+.admin-mass-schedule-error {
+  grid-column: 1 / -1;
+  padding: 25px;
+  border-radius: 11px;
+  background: #fffdf9;
+  color: #766465;
+  text-align: center;
+}
+
+.admin-mass-schedule-error {
+  border: 1px solid #ecc8be;
+  background: #fff3ef;
+  color: #8b2631;
+}
+
+.mass-schedule-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 18px;
+  background: rgba(36, 20, 20, .58);
+}
+
+.mass-schedule-modal {
+  width: min(100%, 520px);
+  overflow: hidden;
+  border: 1px solid #f1dfd0;
+  border-radius: 16px;
+  background: #fffdf9;
+  box-shadow: 0 20px 60px rgba(49, 18, 19, .28);
+}
+
+.mass-schedule-modal > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 19px 13px;
+  border-bottom: 1px solid #f2e4d8;
+}
+
+.mass-schedule-modal > header p {
+  margin: 0 0 3px;
+  color: #a11b2a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.mass-schedule-modal > header h2 {
+  margin: 0;
+  color: #8d1725;
+  font-family: var(--font-heading);
+  font-size: 22px;
+}
+
+.mass-schedule-modal > header button {
+  width: 31px;
+  height: 31px;
+  border: 0;
+  border-radius: 50%;
+  background: #f8eee5;
+  color: #7f1724;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.mass-schedule-modal form {
+  display: grid;
+  gap: 12px;
+  padding: 17px 19px 19px;
+}
+
+.mass-schedule-modal form > label,
+.mass-schedule-form-row label {
+  display: grid;
+  gap: 6px;
+  color: #49353a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mass-schedule-modal input,
+.mass-schedule-modal textarea,
+.mass-schedule-modal select {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid #e8d8ca;
+  border-radius: 8px;
+  background: #fff;
+  color: #302d37;
+  font: inherit;
+  font-weight: 400;
+}
+
+.mass-schedule-modal textarea {
+  resize: vertical;
+  font-family: var(--font-body);
+  font-size: 12px;
+}
+
+.mass-schedule-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mass-schedule-form-error {
+  margin: 0;
+  color: #a7192a;
+  font-size: 11px;
+}
+
+.mass-schedule-modal form > footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.mass-schedule-modal form > footer button {
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid #e8d8ca;
+  border-radius: 8px;
+  background: #fff;
+  color: #57484b;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mass-schedule-modal form > footer button[type="submit"] {
+  border-color: #8d1725;
+  background: #8d1725;
+  color: white;
+}
+
+.mass-schedule-modal button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+@media (max-width: 520px) {
+  .admin-mass-schedule-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .mass-schedule-form-row {
+    grid-template-columns: 1fr;
+  }
+}

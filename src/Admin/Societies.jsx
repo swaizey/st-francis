@@ -1,20 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { getSession } from '../auth.js'
+import { loadAdminRecords } from './adminData.js'
+import RecordEditorModal from './RecordEditorModal.jsx'
 import './societies.css'
-
-const societyRows = [
-  { id: 1, name: 'Legion of Mary', logo: 'LM', description: 'Devotion to Our Lady and evangelization.', president: 'Rev. Fr. Michael Okafor', members: 120, category: 'Devotional', status: 'Active' },
-  { id: 2, name: 'Catechism Society', logo: 'C', description: 'Catechesis and faith formation.', president: 'Sr. Mary Uche', members: 85, category: 'Formation', status: 'Active' },
-  { id: 3, name: 'Sacred Heart Society', logo: 'SH', description: 'Devotion to the Sacred Heart.', president: 'Deacon John Nwosu', members: 110, category: 'Devotional', status: 'Active' },
-  { id: 4, name: 'Holy Rosary Society', logo: 'HR', description: 'Praying the Rosary together.', president: 'Mrs. Grace Eze', members: 95, category: 'Devotional', status: 'Active' },
-  { id: 5, name: 'Knights of St. John', logo: 'KJ', description: 'Service and charity.', president: 'Mr. Peter Nwachukwu', members: 130, category: 'Service', status: 'Active' },
-  { id: 6, name: 'St. Vincent de Paul', logo: 'SVP', description: 'Helping the needy in our community.', president: 'Mrs. Agnes Okafor', members: 98, category: 'Service', status: 'Active' },
-  { id: 7, name: 'Youth Catholic Society', logo: 'YC', description: 'Growing together in faith and friendship.', president: 'David Eze', members: 60, category: 'Youth', status: 'Active' },
-  { id: 8, name: 'Catholic Women Organization', logo: 'CWO', description: 'Women serving the Church and community.', president: 'Mrs. Ifeoma Obi', members: 42, category: 'Family', status: 'Active' },
-  { id: 9, name: 'Parish Choir', logo: '♪', description: 'Leading the parish in joyful worship.', president: 'Josephine Nnamdi', members: 35, category: 'Music', status: 'Active' },
-  { id: 10, name: 'Altar Servers', logo: 'AS', description: 'Serving at the altar with reverence.', president: 'Samuel Uche', members: 25, category: 'Youth', status: 'Active' },
-  { id: 11, name: 'Charismatic Renewal', logo: 'CR', description: 'Prayer, praise, and renewal in the Spirit.', president: 'Mr. Paul Chukwu', members: 12, category: 'Prayer', status: 'Active' },
-  { id: 12, name: 'St. Anthony Guild', logo: 'SA', description: 'Faithful service in the spirit of St. Anthony.', president: 'Mrs. Rose Eze', members: 8, category: 'Service', status: 'Active' },
-]
 
 const iconPaths = {
   people: <><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1m1-14a3 3 0 0 1 0 6m2 2a5 5 0 0 1 3 5v1" /></>,
@@ -39,8 +27,15 @@ function SocietyIcon({ name, size = 20 }) {
 }
 
 function exportCsv(rows) {
-  const headers = ['Society Name', 'Description', 'President', 'Members', 'Category', 'Status']
-  const values = rows.map((row) => [row.name, row.description, row.president, row.members, row.category, row.status])
+  const headers = ['Society Name', 'Description', 'Executives', 'Members', 'Category', 'Status']
+  const values = rows.map((row) => [
+    row.name,
+    row.description,
+    row.executives.map((executive) => `${executive.role}: ${executive.name}${executive.phone ? ` (${executive.phone})` : ''}`).join('; '),
+    row.members,
+    row.category,
+    row.status,
+  ])
   const csv = [headers, ...values]
     .map((line) => line.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(','))
     .join('\r\n')
@@ -53,16 +48,81 @@ function exportCsv(rows) {
   URL.revokeObjectURL(url)
 }
 
+const societyFields = [
+  { name: 'name', label: 'Society name', required: true, maxLength: 160 },
+  { name: 'logo', label: 'Logo initials', maxLength: 12 },
+  { name: 'category', label: 'Category', maxLength: 100 },
+  { name: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive'] },
+  { name: 'executives', label: 'Executives', type: 'executives', wide: true },
+  { name: 'description', label: 'Description', type: 'textarea', wide: true, maxLength: 2000 },
+]
+
 function Societies({ onNotice }) {
+  const session = getSession()
+  const [records, setRecords] = useState([])
+  const [parishioners, setParishioners] = useState([])
+  const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All Societies')
   const [status, setStatus] = useState('All')
   const [filterOpen, setFilterOpen] = useState(false)
   const [page, setPage] = useState(1)
+  const [editorOpen, setEditorOpen] = useState(false)
+  const [editingSociety, setEditingSociety] = useState(null)
   const pageSize = 6
-  const categories = useMemo(() => [...new Set(societyRows.map((society) => society.category))], [])
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      loadAdminRecords('societies', session.token),
+      loadAdminRecords('parishioners', session.token),
+    ])
+      .then(([societyRecords, parishionerRecords]) => {
+        if (active) {
+          setRecords(societyRecords)
+          setParishioners(parishionerRecords)
+        }
+      })
+      .catch((error) => {
+        if (active) onNotice(error.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [onNotice, session.token])
+
+  const societyRows = useMemo(() => records.map(({ id, data }) => {
+    const name = data.name || data.title || ''
+    const logo = data.logo || name.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 3).toUpperCase()
+    const members = parishioners.filter(({ data: person }) => Array.isArray(person.societies) && person.societies.includes(name)).length
+    const executives = Array.isArray(data.executives)
+      ? data.executives
+        .filter((executive) => executive && typeof executive === 'object')
+        .map((executive) => ({
+          role: typeof executive.role === 'string' ? executive.role : '',
+          name: typeof executive.name === 'string' ? executive.name : '',
+          phone: typeof executive.phone === 'string' ? executive.phone : '',
+        }))
+      : data.president
+        ? [{ role: 'President', name: data.president, phone: '' }]
+        : []
+    return {
+      id,
+      name,
+      logo,
+      description: data.description || '',
+      executives,
+      members,
+      category: data.category || 'Uncategorized',
+      status: data.status || 'Not set',
+    }
+  }), [records, parishioners])
+  const categories = useMemo(() => [...new Set(societyRows.map((society) => society.category))], [societyRows])
   const filteredSocieties = societyRows.filter((society) => {
-    const searchText = `${society.name} ${society.description} ${society.president}`.toLowerCase()
+    const executiveText = society.executives.map((executive) => `${executive.role} ${executive.name} ${executive.phone}`).join(' ')
+    const searchText = `${society.name} ${society.description} ${executiveText}`.toLowerCase()
     return (
       searchText.includes(search.trim().toLowerCase())
       && (category === 'All Societies' || society.category === category)
@@ -74,7 +134,7 @@ function Societies({ onNotice }) {
   const visibleSocieties = filteredSocieties.slice((currentPage - 1) * pageSize, currentPage * pageSize)
   const firstItem = filteredSocieties.length ? (currentPage - 1) * pageSize + 1 : 0
   const lastItem = Math.min(currentPage * pageSize, filteredSocieties.length)
-  const totalMembers = societyRows.reduce((total, society) => total + society.members, 0)
+  const totalMembers = parishioners.filter(({ data }) => Array.isArray(data.societies) && data.societies.length > 0).length
 
   const updateSearch = (value) => {
     setSearch(value)
@@ -101,17 +161,20 @@ function Societies({ onNotice }) {
             <p>Manage parish societies and their members</p>
           </div>
         </div>
-        <button className="societies-add-button" type="button" onClick={() => onNotice('Society creation is not connected yet.')}>
+        <button className="societies-add-button" type="button" onClick={() => {
+          setEditingSociety(null)
+          setEditorOpen(true)
+        }}>
           <SocietyIcon name="add" size={19} /> Add Society
         </button>
       </div>
 
       <section className="stat-grid societies-stat-grid" aria-label="Societies summary">
         {[
-          { label: 'Total Societies', value: societyRows.length, icon: 'people', color: 'red' },
-          { label: 'Total Members', value: totalMembers.toLocaleString(), icon: 'users', color: 'green' },
-          { label: 'Active Activities', value: '6', icon: 'calendar', color: 'orange' },
-          { label: 'Awards/Recognitions', value: '3', icon: 'trophy', color: 'purple' },
+          { label: 'Total Societies', value: loading ? '…' : societyRows.length.toLocaleString(), icon: 'people', color: 'red' },
+          { label: 'Parishioners in Societies', value: loading ? '…' : totalMembers.toLocaleString(), icon: 'users', color: 'green' },
+          { label: 'Categories', value: loading ? '…' : categories.length.toLocaleString(), icon: 'calendar', color: 'orange' },
+          { label: 'Total Parishioners', value: loading ? '…' : parishioners.length.toLocaleString(), icon: 'trophy', color: 'purple' },
         ].map((stat) => (
           <article className={`stat-card ${stat.color}`} key={stat.label}>
             <span className="stat-icon"><SocietyIcon name={stat.icon} size={26} /></span>
@@ -165,49 +228,56 @@ function Societies({ onNotice }) {
           </button>
         </div>
 
-        <div className="societies-table-scroll">
-          <table className="societies-table">
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col">Society Name</th>
-                <th scope="col">Logo</th>
-                <th scope="col">Description</th>
-                <th scope="col">President</th>
-                <th scope="col">Members</th>
-                <th scope="col">Status</th>
-                <th scope="col">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleSocieties.map((society, index) => (
-                <tr key={society.id}>
-                  <td>{(currentPage - 1) * pageSize + index + 1}</td>
-                  <td className="society-name-cell">{society.name}</td>
-                  <td><span className={`society-logo society-logo-${society.id}`}>{society.logo}</span></td>
-                  <td className="society-description-cell">{society.description}</td>
-                  <td>
-                    <span className="society-president">
-                      <span className={`society-president-avatar avatar-${(society.id % 4) + 1}`}>{society.president.split(' ').filter((part) => !part.endsWith('.')).slice(-2).map((part) => part[0]).join('')}</span>
-                      <span>{society.president}</span>
-                    </span>
-                  </td>
-                  <td><span className="society-members"><SocietyIcon name="people" size={14} />{society.members}</span></td>
-                  <td><span className={`society-status ${society.status.toLowerCase()}`}><i />{society.status}</span></td>
-                  <td>
-                    <div className="society-row-actions">
-                      <button type="button" aria-label={`View ${society.name}`} onClick={() => onNotice(`Viewing ${society.name} is not connected yet.`)}><SocietyIcon name="eye" size={16} /></button>
-                      <button type="button" aria-label={`Edit ${society.name}`} onClick={() => onNotice(`Editing ${society.name} is not connected yet.`)}><SocietyIcon name="edit" size={16} /></button>
-                      <button type="button" aria-label={`More actions for ${society.name}`} onClick={() => onNotice(`More actions for ${society.name} are not connected yet.`)}><SocietyIcon name="more" size={17} /></button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {visibleSocieties.length === 0 && (
-                <tr><td className="societies-empty" colSpan="8">No societies match your search and filters.</td></tr>
-              )}
-            </tbody>
-          </table>
+        <div className="society-card-grid">
+          {loading ? (
+            <p className="societies-empty">Loading societies…</p>
+          ) : visibleSocieties.map((society, index) => {
+            const record = records.find((item) => item.id === society.id)
+            return (
+              <article
+                className="society-card"
+                key={society.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`Edit ${society.name}`}
+                onClick={() => {
+                  setEditingSociety(record)
+                  setEditorOpen(true)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    setEditingSociety(record)
+                    setEditorOpen(true)
+                  }
+                }}
+              >
+                <div className="society-card-heading">
+                  <span className={`society-logo society-logo-${(index % 5) + 2}`}>{society.logo}</span>
+                  <div><h3>{society.name}</h3><span>{society.category}</span></div>
+                  <span className={`society-status ${society.status.toLowerCase()}`}><i />{society.status}</span>
+                </div>
+                <p className="society-card-description">{society.description || 'No description provided.'}</p>
+                <div className="society-card-footer">
+                  <div className="society-card-executives">
+                    <strong>Executives</strong>
+                    {society.executives.length > 0 ? society.executives.map((executive, executiveIndex) => (
+                      <span className="society-card-executive" key={`${executive.role}-${executive.name}-${executiveIndex}`}>
+                        <b>{executive.role || 'Role not set'}</b>
+                        <span>{executive.name || 'Name not set'}</span>
+                        {executive.phone && <span>{executive.phone}</span>}
+                      </span>
+                    )) : <span className="society-no-executives">No executives assigned</span>}
+                  </div>
+                  <span className="society-members"><SocietyIcon name="people" size={14} />{society.members} members</span>
+                  <SocietyIcon name="edit" size={16} />
+                </div>
+              </article>
+            )
+          })}
+          {!loading && visibleSocieties.length === 0 && (
+            <p className="societies-empty">No societies match your search and filters.</p>
+          )}
         </div>
 
         <div className="societies-table-footer">
@@ -229,6 +299,26 @@ function Societies({ onNotice }) {
           </nav>
         </div>
       </section>
+      {editorOpen && (
+        <RecordEditorModal
+          resource="societies"
+          record={editingSociety}
+          title="Society"
+          fields={societyFields}
+          onClose={() => {
+            setEditorOpen(false)
+            setEditingSociety(null)
+          }}
+          onSaved={(updatedRecord) => {
+            setRecords((current) => editingSociety
+              ? current.map((record) => record.id === updatedRecord.id ? updatedRecord : record)
+              : [updatedRecord, ...current])
+            setEditorOpen(false)
+            setEditingSociety(null)
+            onNotice(editingSociety ? 'Society details updated.' : 'Society added successfully.')
+          }}
+        />
+      )}
     </section>
   )
 }

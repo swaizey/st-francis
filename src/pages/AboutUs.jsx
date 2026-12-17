@@ -1,12 +1,14 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { apiRequest, apiUrl } from '../api.js'
 import heroImage from '../assets/homehero.png'
+import mobileHeroImage from '../assets/homeheromobile.png'
 import parishImage from '../assets/homehero.png'
 import historyImage from '../assets/gallery1.png'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import './AboutUs.css'
 
-const pastoralTeam = ['Parish Priest', 'Assistant Parish Priest', 'Resident Priest', 'Rev. Sisters', 'Catechist']
 const churchLeaders = ['Laity Chairman', 'CMO President', 'CWO President', 'CYON President']
 
 const LeadershipSection = ({ title, roles, className }) => (
@@ -28,13 +30,70 @@ const LeadershipSection = ({ title, roles, className }) => (
   </section>
 )
 
+const PastoralTeamSection = () => {
+  const [members, setMembers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    apiRequest('/api/v1/pastoral-team')
+      .then((result) => {
+        if (!Array.isArray(result?.members)) throw new Error('The server returned an invalid pastoral team list.')
+        if (active) setMembers(result.members)
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  return (
+    <section className="about-team-section about-pastoral-team" aria-label="Pastoral Team">
+      <header>
+        <p className="about-team-kicker">OUR PARISH COMMUNITY</p>
+        <h2>Pastoral Team</h2>
+      </header>
+      {loading && <p className="about-team-feedback" role="status">Loading the pastoral team…</p>}
+      {!loading && error && <p className="about-team-feedback is-error" role="alert">The pastoral team could not be loaded: {error}</p>}
+      {!loading && !error && members.length === 0 && (
+        <p className="about-team-feedback">Pastoral team details will be updated soon.</p>
+      )}
+      {!loading && !error && members.length > 0 && (
+        <ul className="about-team-grid">
+          {members.map((member) => (
+            <li className="about-team-card" key={member.id}>
+              {member.imageUrl
+                ? <img className="about-team-image" src={apiUrl(member.imageUrl)} alt={member.name} loading="lazy" />
+                : <span className="about-team-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+                </span>}
+              <h3>{member.name}</h3>
+              <p className="about-team-role">{member.role}</p>
+              <p className="about-team-position">{member.position}</p>
+              {member.phone
+                ? <a className="about-team-phone" href={`tel:${member.phone}`}>{member.phone}</a>
+                : <p className="about-team-phone">Phone not provided</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
 const AboutUs = () => (
   <div className="app-shell about-page">
     <SiteHeader activePage="about" />
     <main>
       <section
         className="about-page-hero"
-        style={{ '--about-hero-image': `url(${heroImage})` }}
+        style={{ '--about-hero-image': `url(${heroImage})`, '--about-mobile-hero-image': `url(${mobileHeroImage})` }}
       >
         <div className="about-page-hero-copy">
           <h1>About Us</h1>
@@ -72,7 +131,7 @@ const AboutUs = () => (
         </article>
       </section>
 
-      <LeadershipSection title="Pastoral Team" roles={pastoralTeam} className="about-pastoral-team" />
+      <PastoralTeamSection />
       <LeadershipSection title="Leaders of the Church" roles={churchLeaders} className="about-church-leaders" />
 
       <section className="about-history">

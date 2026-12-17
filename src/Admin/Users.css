@@ -59,112 +59,13 @@
   box-shadow: 0 3px 7px rgba(130, 23, 36, .12);
   color: white;
   font-size: 13px;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .add-parishioner-button:hover,
 .management-search-button:hover {
   background: #741421;
-}
-
-.admin-role-panel {
-  margin-bottom: 14px;
-  padding: 14px 16px;
-}
-
-.admin-role-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.admin-role-heading h2 {
-  margin: 0;
-  color: #8d1725;
-  font-family: var(--font-heading);
-  font-size: 18px;
-}
-
-.admin-role-heading p,
-.admin-role-empty {
-  margin: 4px 0 0;
-  color: #69616a;
-  font-size: 12px;
-}
-
-.admin-role-heading > span {
-  flex: 0 0 auto;
-  padding: 5px 9px;
-  border-radius: 20px;
-  background: #fff1dc;
-  color: #8d1725;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.admin-role-list {
-  display: grid;
-}
-
-.admin-role-row {
-  min-height: 48px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 12px;
-  padding: 7px 0;
-  border-top: 1px solid #f1dfd0;
-}
-
-.admin-role-row > span:first-child {
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-}
-
-.admin-role-row strong {
-  overflow: hidden;
-  color: #30282b;
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.admin-role-row small {
-  overflow: hidden;
-  color: #766b6c;
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.admin-role-badge {
-  color: #566a42;
-  font-size: 11px;
-  text-transform: capitalize;
-}
-
-.admin-role-badge.admin,
-.admin-role-badge.super_admin {
-  color: #8d1725;
-  font-weight: 700;
-}
-
-.admin-role-row button {
-  padding: 7px 10px;
-  border: 1px solid #981725;
-  border-radius: 9px;
-  background: white;
-  color: #8d1725;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.admin-role-row button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
 }
 
 .management-tabs {
@@ -273,6 +174,18 @@
   font-size: 17px;
 }
 
+.pastoral-member-avatar img,
+.management-person-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.pastoral-member-avatar img {
+  display: block;
+}
+
 .avatar-2 { background: #657f98; }
 .avatar-3 { background: #865944; }
 .avatar-4 { background: #457a7b; }
@@ -295,6 +208,11 @@
   font-family: var(--font-heading);
   font-size: 11px;
   line-height: 1.2;
+}
+
+.pastoral-member-card small {
+  color: #766b6c;
+  font-size: 10px;
 }
 
 .management-table-panel {
@@ -385,6 +303,103 @@
 .management-table-scroll {
   width: 100%;
   overflow-x: auto;
+}
+
+.parishioner-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+  padding: 12px;
+}
+
+.parishioner-card {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #f1dfd0;
+  border-radius: 14px;
+  background: #fffdf9;
+  color: #3e3030;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow .16s ease, transform .16s ease;
+}
+
+.parishioner-card:hover,
+.parishioner-card:focus-visible {
+  outline: 0;
+  box-shadow: 0 7px 18px rgba(106, 56, 35, .12);
+  transform: translateY(-2px);
+}
+
+.parishioner-card-heading {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.parishioner-card-heading > span:nth-child(2) {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  flex: 1;
+}
+
+.parishioner-card-heading strong {
+  overflow: hidden;
+  color: #25283a;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.parishioner-card-heading small {
+  color: #766b6c;
+  font-size: 11px;
+}
+
+.parishioner-card-heading > svg {
+  flex: 0 0 auto;
+  color: #a21928;
+}
+
+.parishioner-card dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 12px;
+  margin: 0;
+}
+
+.parishioner-card dl > div {
+  min-width: 0;
+}
+
+.parishioner-card dt {
+  color: #766b6c;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.parishioner-card dd {
+  overflow-wrap: anywhere;
+  margin: 3px 0 0;
+  color: #342d31;
+  font-size: 11px;
+}
+
+.parishioner-card .parishioner-card-address {
+  grid-column: 1 / -1;
+}
+
+.parishioner-card > .management-status {
+  width: fit-content;
+}
+
+.parishioner-card-grid > .management-empty {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 .management-table {
@@ -495,6 +510,80 @@
 .management-row-actions button:hover {
   border-radius: 5px;
   background: #ffefe1;
+}
+
+.management-row-actions .management-delete-button {
+  color: #a7192a;
+}
+
+.delete-confirmation-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(36, 20, 20, .58);
+}
+
+.delete-confirmation-dialog {
+  width: min(100%, 430px);
+  padding: 22px;
+  border: 1px solid #f1dfd0;
+  border-radius: 18px;
+  background: #fffdf9;
+  box-shadow: 0 20px 60px rgba(49, 18, 19, .28);
+}
+
+.delete-confirmation-dialog h2 {
+  margin: 0;
+  color: #8d1725;
+  font-family: var(--font-heading);
+  font-size: 22px;
+}
+
+.delete-confirmation-dialog > p {
+  margin: 10px 0 0;
+  color: #55494c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.delete-confirmation-error {
+  color: #a7192a !important;
+}
+
+.delete-confirmation-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.delete-confirmation-dialog footer button {
+  min-height: 39px;
+  padding: 8px 14px;
+  border: 1px solid #e8d8ca;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.delete-confirmation-cancel {
+  background: #fff;
+  color: #57484b;
+}
+
+.delete-confirmation-submit {
+  border-color: #9b1c29 !important;
+  background: #9b1c29;
+  color: white;
+}
+
+.delete-confirmation-dialog footer button:disabled {
+  opacity: .6;
+  cursor: wait;
 }
 
 .management-empty {

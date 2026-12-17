@@ -112,10 +112,10 @@
   min-height: 170px;
   flex: 1;
   margin-top: auto;
-  background-position: center bottom;
+  background-position: 80% center;
   background-repeat: no-repeat;
   background-size: cover;
-  opacity: .8;
+  opacity: 1;
 }
 
 .admin-main {
@@ -252,6 +252,16 @@
   padding: 19px 20px 28px;
 }
 
+.admin-page-loading {
+  margin: 0;
+  padding: 28px;
+  border: 1px solid #f1e2d5;
+  border-radius: 12px;
+  background: #fffdf9;
+  color: #766465;
+  text-align: center;
+}
+
 .dashboard-heading {
   display: flex;
   align-items: center;
@@ -329,7 +339,7 @@
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 13px;
   margin-bottom: 15px;
 }
@@ -352,6 +362,7 @@
 .stat-card.green { --stat-color: #16763b; --stat-bg: #f1f8ed; --stat-border: #dcebd4; }
 .stat-card.orange { --stat-color: #e88719; --stat-bg: #fff7eb; --stat-border: #fae4c6; }
 .stat-card.purple { --stat-color: #773496; --stat-bg: #fbf3ff; --stat-border: #eddef4; }
+.stat-card.blue { --stat-color: #3168a8; --stat-bg: #eff6ff; --stat-border: #d7e6f8; }
 
 .stat-icon {
   width: 54px;
@@ -859,6 +870,12 @@
 
   .highlights-panel > img {
     height: 190px;
+  }
+}
+
+@media (max-width: 1300px) and (min-width: 1101px) {
+  .stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
