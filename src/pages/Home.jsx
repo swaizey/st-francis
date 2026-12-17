@@ -39,7 +39,7 @@ const Home = () => {
             <h1>St. Francis<br />Catholic Church</h1>
             <blockquote>“Make me a channel of your peace.”</blockquote>
             <cite>— St. Francis of Assisi</cite>
-            <Link className="gold-button" to="/societies">Join Our Parish <b>→</b></Link>
+            <Link className="gold-button" to="/parishioner-registration">Join Our Parish <b>→</b></Link>
           </div>
         </section>
 
