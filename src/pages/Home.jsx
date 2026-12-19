@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import useUpcomingEvents from '../hooks/useUpcomingEvents.js'
 import heroImage from '../assets/homehero.png'
 import mobileHeroImage from '../assets/homeheromobile.png'
-import galleryImage from '../assets/gallery1.png'
+import galleryImage from '../assets/sundaymass.jpg'
 import massScheduleIcon from '../assets/massschedue.png'
 import sacramentIcon from '../assets/sacrament.png'
 import parishLifeIcon from '../assets/parishlife.png'
@@ -38,8 +38,8 @@ const Home = () => {
             <p>WELCOME TO</p>
             <h1>St. Francis<br />Catholic Church</h1>
             <blockquote>“Make me a channel of your peace.”</blockquote>
-            <cite>— St. Francis of Assisi</cite>
-            <Link className="gold-button" to="/parishioner-registration">Join Our Parish <b>→</b></Link>
+            <cite>— St. Francis of Assisi, Ideal parish</cite>
+            <Link className="gold-button" to="/societies">Join Our Parish <b>→</b></Link>
           </div>
         </section>
 
@@ -53,8 +53,7 @@ const Home = () => {
         <section className="about-section">
           <img src={galleryImage} alt="St. Francis parish community" />
           <div className="about-copy">
-            <p className="section-kicker">ABOUT OUR PARISH</p>
-            <h2>St. Francis Catholic Church</h2>
+            <p className="section-kicker">ABOUT OUR PARISH</p            <h2>St. Francis Catholic Church</h2>
             <p>A welcoming family of faith, inspired by the life of St. Francis of Assisi, committed to prayer, service and the Gospel. Our parish is a place where everyone is loved, supported and called to grow in Christ.</p>
             <Link className="green-button" to="/about">Our Mission →</Link>
           </div>

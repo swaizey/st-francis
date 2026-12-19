@@ -5,30 +5,10 @@ import heroImage from '../assets/homehero.png'
 import mobileHeroImage from '../assets/homeheromobile.png'
 import parishImage from '../assets/homehero.png'
 import historyImage from '../assets/gallery1.png'
+import chapelImage from '../assets/stfrancischapel.png'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import './AboutUs.css'
-
-const churchLeaders = ['Laity Chairman', 'CMO President', 'CWO President', 'CYON President']
-
-const LeadershipSection = ({ title, roles, className }) => (
-  <section className={`about-team-section ${className}`} aria-label={title}>
-    <header>
-      <p className="about-team-kicker">OUR PARISH COMMUNITY</p>
-      <h2>{title}</h2>
-    </header>
-    <ul className="about-team-grid">
-      {roles.map((role) => (
-        <li className="about-team-card" key={role}>
-          <span className="about-team-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-          </span>
-          <h3>{role}</h3>
-        </li>
-      ))}
-    </ul>
-  </section>
-)
 
 const PastoralTeamSection = () => {
   const [members, setMembers] = useState([])
@@ -106,33 +86,33 @@ const AboutUs = () => (
         <div className="about-parish-copy">
           <h2>Our Parish</h2>
           <p>St. Francis Catholic Church is a vibrant faith community, united in Christ, and guided by the spirit of St. Francis of Assisi. We come together to worship God, grow in faith, serve one another, and share His love in our world.</p>
+          <div className="about-dedication">
+            <p className="about-dedication-kicker">TO THE GLORY OF GOD</p>
+            <p>This Church of<br /><strong>St. Francis of Assisi Parish, Inland Town Onitsha</strong></p>
+            <p>Built and donated by<br /><strong>SIR &amp; LADY FRANCIS OKEY ANYAKWO</strong></p>
+            <p>On this day, 30th December 2019</p>
+            <p>Was dedicated by<br /><strong>THE MOST REV. VALERIAN MADUKA OKEKE</strong><br />The Archbishop of Onitsha</p>
+            <p>In the sixth year of the pontificate of His Holiness<br /><strong>POPE FRANCIS</strong></p>
+            <p className="about-dedication-motto"><em>Ad Maiorem Dei Gloriam</em></p>
+          </div>
         </div>
         <img src={parishImage} alt="Church and gardens at St. Francis Catholic Church" />
       </section>
 
-      <section className="about-values" aria-label="Our mission and vision">
-        <article className="about-value-card">
-          <span className="about-value-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><path d="m12 12 7-7m-4 0h4v4" /></svg>
-          </span>
-          <div>
-            <h2>Our Mission</h2>
-            <p>To proclaim the Gospel, celebrate the Sacraments, and build a welcoming community of faith, hope and love.</p>
-          </div>
-        </article>
-        <article className="about-value-card">
-          <span className="about-value-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
-          </span>
-          <div>
-            <h2>Our Vision</h2>
-            <p>A parish where every person encounters Christ, grows in holiness, and serves others with joy.</p>
-          </div>
-        </article>
+      <section className="about-chapel-section" aria-labelledby="about-chapel-title">
+        <img src={chapelImage} alt="St. Francis Chapel of Adoration" />
+        <div className="about-chapel-copy">
+          <p className="about-dedication-kicker">ST. FRANCIS CHAPEL OF ADORATION</p>
+          <h2 id="about-chapel-title">A House of Prayer</h2>
+          <p>This St. Francis Chapel of Adoration was built and donated by</p>
+          <p><strong>SIR &amp; LADY FRANCIS ANYAKWO</strong></p>
+          <p>and was blessed by</p>
+          <p><strong>MOST REV. VALERIAN M. OKEKE</strong><br />The Archbishop of Onitsha</p>
+          <p>On this day, 8th December, 2026<br /><strong>Feast of Immaculate Conception</strong></p>
+        </div>
       </section>
 
       <PastoralTeamSection />
-      <LeadershipSection title="Leaders of the Church" roles={churchLeaders} className="about-church-leaders" />
 
       <section className="about-history">
         <div className="about-history-copy">

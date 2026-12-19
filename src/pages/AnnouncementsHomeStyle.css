@@ -72,14 +72,10 @@
 }
 
 .announcement-home-card-description {
-  display: -webkit-box;
-  overflow: hidden;
   margin: 0;
   color: #404b40;
   font-size: 12px;
   line-height: 1.45;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
 }
 
 .announcement-home-card-meta {

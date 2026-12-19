@@ -8,8 +8,8 @@
 }
 
 .parish-life-hero {
-  height: 70%;
-  min-height: 70%;
+  height: 70vh;
+  min-height: 70vh;
   display: flex;
   align-items: center;
   position: relative;

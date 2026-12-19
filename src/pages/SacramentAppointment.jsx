@@ -5,6 +5,7 @@ import Footer from '../components/Footer.jsx'
 import './SacramentAppointment.css'
 
 const sacramentNames = {
+  baptism: 'Sacrament of Baptism',
   marriage: 'Sacrament of Marriage',
   'anointing-of-the-sick': 'Anointing of the Sick',
 }

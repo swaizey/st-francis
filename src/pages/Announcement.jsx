@@ -40,16 +40,9 @@ const AnnouncementIcon = ({ name, size = 22 }) => {
 
 const Announcement = () => {
   const [activeCategory, setActiveCategory] = useState('All')
-  const [fileName, setFileName] = useState('')
-  const [formMessage, setFormMessage] = useState('')
   const visibleAnnouncements = announcements.filter((announcement) => (
     activeCategory === 'All' || announcement.category === activeCategory
   ))
-
-  const handleSubmit = (event) => {
-    event.preventDefault()
-    setFormMessage('Online submissions are not connected yet. Please contact the Parish Office to share an announcement.')
-  }
 
   return (
     <>
@@ -113,64 +106,6 @@ const Announcement = () => {
           )}
         </section>
 
-        <section className="submit-announcement" aria-labelledby="submit-announcement-title">
-          <header className="submit-announcement-heading">
-            <AnnouncementIcon name="megaphone" size={54} />
-            <div>
-              <h2 id="submit-announcement-title">Submit Announcement</h2>
-              <p>Share important news with the parish community</p>
-            </div>
-          </header>
-          <form className="announcement-form" onSubmit={handleSubmit}>
-            <label className="announcement-form-row">
-              <span className="announcement-form-icon"><AnnouncementIcon name="tag" size={25} /></span>
-              <span className="announcement-form-control">
-                <span>Title <b>*</b></span>
-                <input name="title" type="text" placeholder="A short title for your announcement" required />
-              </span>
-            </label>
-            <label className="announcement-form-row">
-              <span className="announcement-form-icon"><AnnouncementIcon name="grid" size={25} /></span>
-              <span className="announcement-form-control">
-                <span>Category <b>*</b></span>
-                <select name="category" defaultValue="" required>
-                  <option value="" disabled>Select category</option>
-                  <option value="Parish Notices">Parish Notices</option>
-                  <option value="Events">Events</option>
-                  <option value="Society News">Society News</option>
-                </select>
-              </span>
-            </label>
-            <label className="announcement-form-row announcement-message-row">
-              <span className="announcement-form-icon"><AnnouncementIcon name="article" size={25} /></span>
-              <span className="announcement-form-control">
-                <span>Message <b>*</b></span>
-                <textarea name="message" rows="3" placeholder="Write your announcement here..." required />
-              </span>
-            </label>
-            <label className="announcement-form-row announcement-upload-row">
-              <span className="announcement-form-icon"><AnnouncementIcon name="image" size={25} /></span>
-              <span className="announcement-form-control">
-                <span>Upload Image (Optional)</span>
-                <span className="announcement-upload">
-                  <AnnouncementIcon name="image" size={29} />
-                  <span>{fileName || <>Tap to upload image<br />(JPG, PNG)</>}</span>
-                </span>
-                <input
-                  className="visually-hidden"
-                  name="image"
-                  type="file"
-                  accept="image/png,image/jpeg"
-                  onChange={(event) => setFileName(event.target.files?.[0]?.name || '')}
-                />
-              </span>
-            </label>
-            <button className="announcement-submit-button" type="submit">
-              <AnnouncementIcon name="send" size={22} />Submit Announcement
-            </button>
-            {formMessage && <p className="announcement-form-message" role="status">{formMessage}</p>}
-          </form>
-        </section>
       </main>
       <Footer />
     </>

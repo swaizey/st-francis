@@ -38,8 +38,6 @@ const Icon = ({ name, size = 20 }) => {
 const AnnouncementsHomeStyle = () => {
   const { events: upcomingEvents, loading: loadingEvents, error: eventsError } = useUpcomingEvents()
   const [activeCategory, setActiveCategory] = useState('All')
-  const [fileName, setFileName] = useState('')
-  const [formMessage, setFormMessage] = useState('')
   const [announcements, setAnnouncements] = useState([])
   const [loadingAnnouncements, setLoadingAnnouncements] = useState(true)
   const [announcementError, setAnnouncementError] = useState('')
@@ -65,11 +63,6 @@ const AnnouncementsHomeStyle = () => {
   const visibleAnnouncements = announcements.filter((item) => (
     activeCategory === 'All' || announcementCategory(item.type || 'General') === activeCategory
   ))
-  const handleSubmit = (event) => {
-    event.preventDefault()
-    setFormMessage('Online submissions are not connected yet. Please contact the Parish Office to share an announcement.')
-  }
-
   return (
     <div className="app-shell news-events-page announcements-home-style">
       <SiteHeader activePage="news" />
@@ -86,7 +79,6 @@ const AnnouncementsHomeStyle = () => {
           <section className="latest-news" aria-labelledby="latest-news-title">
             <header className="news-section-heading">
               <h2 id="latest-news-title">Latest News</h2>
-              <Link to="#announcement-form">Share News <span aria-hidden="true">→</span></Link>
             </header>
             <div className="announcement-home-filters" role="group" aria-label="Filter announcements">
               {categories.map((category) => <button key={category} type="button" className={activeCategory === category ? 'selected' : ''} onClick={() => setActiveCategory(category)}>{category}</button>)}
@@ -109,7 +101,6 @@ const AnnouncementsHomeStyle = () => {
                     <span>Audience: {item.audience || 'All Parishioners'}</span>
                     <span>By {item.author || 'Parish Office'}</span>
                   </div>
-                  <Link className="announcement-home-card-read" to={`/announcements/${item.id}`}>Read announcement <span aria-hidden="true">→</span></Link>
                 </article>
               ))}
               {!loadingAnnouncements && !announcementError && visibleAnnouncements.length === 0 && (
@@ -140,17 +131,6 @@ const AnnouncementsHomeStyle = () => {
           <Link to="/news-events#upcoming-events">View More Events <span aria-hidden="true">→</span></Link>
         </section>
 
-        <section className="announcement-home-submit" id="announcement-form" aria-labelledby="announcement-home-submit-title">
-          <div className="announcement-home-submit-heading"><h2 id="announcement-home-submit-title">Share a Parish Announcement</h2><p>Send a notice or event for the Parish Office to review.</p></div>
-          <form onSubmit={handleSubmit}>
-            <label>Announcement title<input name="title" required placeholder="Title" /></label>
-            <label>Category<select name="category" defaultValue="" required><option value="" disabled>Select a category</option>{categories.slice(1).map((category) => <option key={category}>{category}</option>)}</select></label>
-            <label className="announcement-home-description">Details<textarea name="description" rows="4" required placeholder="Write your announcement here..." /></label>
-            <label className="announcement-home-upload"><Icon name="image" /><span>{fileName || 'Optional image (JPG or PNG)'}</span><input name="image" type="file" accept="image/png,image/jpeg" onChange={(event) => setFileName(event.target.files?.[0]?.name || '')} /></label>
-            <button type="submit"><Icon name="send" />Submit Announcement</button>
-            {formMessage && <p role="status">{formMessage}</p>}
-          </form>
-        </section>
       </main>
       <Footer />
     </div>
