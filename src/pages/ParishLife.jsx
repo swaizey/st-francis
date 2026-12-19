@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import usePublicSocieties from '../hooks/usePublicSocieties.js'
 import useUpcomingEvents from '../hooks/useUpcomingEvents.js'
-import heroImage from '../assets/gallery2.png'
+import heroImage from '../assets/thanksgiving.jpg'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import './ParishLife.css'

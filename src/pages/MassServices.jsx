@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiRequest } from '../api.js'
 import massServicesHero from '../assets/massservices.png'
-import worshipImage from '../assets/gallery2.png'
+import worshipImage from '../assets/congregation.jpg'
 import baptismImage from '../assets/baptism.png'
 import marriageImage from '../assets/marriage.png'
 import reconciliationImage from '../assets/reconciliation.png'
@@ -13,9 +13,9 @@ import Footer from '../components/Footer.jsx'
 import './MassServices.css'
 
 const sacraments = [
-  { name: 'Sacrament of Baptism', description: 'For infants, children and adults.', schedule: <>1st &amp; 3rd Sundays, after the 11:00 AM Mass</>, image: baptismImage },
+  { name: 'Sacrament of Baptism', description: 'For infants, children and adults.', schedule: <>By appointment</>, appointment: 'baptism', image: baptismImage },
   { name: 'Sacrament of Marriage', description: 'A journey of love in Christ.', schedule: 'By appointment', appointment: 'marriage', image: marriageImage },
-  { name: 'Sacrament of Reconciliation', description: 'Experience God’s mercy.', schedule: <>Saturdays, 5:00–6:00 PM<br />and by appointment</>, image: reconciliationImage },
+  { name: 'Sacrament of Reconciliation', description: 'Experience God’s mercy.', schedule: <>Saturdays, After Morning Mass<br />and by appointment</>, image: reconciliationImage },
   { name: 'Anointing of the Sick', description: 'Strength and comfort in Christ.', schedule: 'By appointment', appointment: 'anointing-of-the-sick', image: anointingImage },
 ]
 
