@@ -53,8 +53,7 @@ const Home = () => {
         <section className="about-section">
           <img src={galleryImage} alt="St. Francis parish community" />
           <div className="about-copy">
-            <p className="section-kicker">ABOUT OUR PARISH</p>
-            <h2>St. Francis Catholic Church</h2>
+            <p className="section-kicker">ABOUT OUR PARISH</p            <h2>St. Francis Catholic Church</h2>
             <p>A welcoming family of faith, inspired by the life of St. Francis of Assisi, committed to prayer, service and the Gospel. Our parish is a place where everyone is loved, supported and called to grow in Christ.</p>
             <Link className="green-button" to="/about">Our Mission →</Link>
           </div>
