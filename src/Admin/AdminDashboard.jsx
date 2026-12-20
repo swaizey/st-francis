@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { apiRequest } from '../api.js'
 import { clearSession, getSession } from '../auth.js'
 import { loadAdminFamilies, loadAdminRecords } from './adminData.js'
 import mobileHeroImage from '../assets/homeheromobile.png'
@@ -146,6 +147,12 @@ function AdminDashboard() {
   const [notice, setNotice] = useState('')
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [adminMenuOpen, setAdminMenuOpen] = useState(false)
+  const [incomingNotifications, setIncomingNotifications] = useState({
+    pendingAnnouncementCount: 0,
+    pendingAppointmentCount: 0,
+    loading: true,
+    error: '',
+  })
   const [dashboardRecords, setDashboardRecords] = useState({
     parishioners: [],
     societies: [],
@@ -185,6 +192,41 @@ function AdminDashboard() {
       active = false
     }
   }, [session.token])
+
+  useEffect(() => {
+    let active = true
+    const refreshNotifications = async () => {
+      try {
+        const result = await apiRequest('/api/v1/admin-notifications', { token: session.token })
+        if (
+          !Number.isSafeInteger(result.pendingAnnouncementCount) ||
+          !Number.isSafeInteger(result.pendingAppointmentCount)
+        ) {
+          throw new Error('The server returned invalid incoming request counts.')
+        }
+        if (active) {
+          setIncomingNotifications({
+            pendingAnnouncementCount: result.pendingAnnouncementCount,
+            pendingAppointmentCount: result.pendingAppointmentCount,
+            loading: false,
+            error: '',
+          })
+        }
+      } catch (error) {
+        if (active) setIncomingNotifications((current) => ({ ...current, loading: false, error: error.message }))
+      }
+    }
+
+    void refreshNotifications()
+    const intervalId = window.setInterval(refreshNotifications, 30000)
+    return () => {
+      active = false
+      window.clearInterval(intervalId)
+    }
+  }, [session.token])
+
+  const incomingRequestCount = incomingNotifications.pendingAnnouncementCount
+    + incomingNotifications.pendingAppointmentCount
 
   const upcomingActivities = useMemo(() => dashboardRecords.activities
     .filter((record) => {
@@ -267,7 +309,7 @@ function AdminDashboard() {
               <button
                 type="button"
                 className="topbar-icon-button notification-button"
-                aria-label="Parish updates"
+                aria-label={incomingRequestCount ? `${incomingRequestCount} incoming requests` : 'Incoming requests'}
                 aria-expanded={notificationsOpen}
                 onClick={() => {
                   setNotificationsOpen((open) => !open)
@@ -275,10 +317,33 @@ function AdminDashboard() {
                 }}
               >
                 <Icon name="bell" size={21} />
-                <span className="notification-count">3</span>
+                {incomingRequestCount > 0 && (
+                  <span className="notification-count">{incomingRequestCount > 99 ? '99+' : incomingRequestCount}</span>
+                )}
               </button>
               {notificationsOpen && (
                 <div className="admin-popover">
+                  <strong>Incoming requests</strong>
+                  {incomingNotifications.error && <p role="alert">{incomingNotifications.error}</p>}
+                  {!incomingNotifications.error && incomingNotifications.loading && <p role="status">Checking for requests…</p>}
+                  {!incomingNotifications.loading && !incomingNotifications.error && incomingRequestCount === 0 && (
+                    <p>No requests are awaiting review.</p>
+                  )}
+                  {incomingNotifications.pendingAnnouncementCount > 0 && (
+                    <p>{incomingNotifications.pendingAnnouncementCount} announcement{incomingNotifications.pendingAnnouncementCount === 1 ? '' : 's'} awaiting approval</p>
+                  )}
+                  {incomingNotifications.pendingAppointmentCount > 0 && (
+                    <p>{incomingNotifications.pendingAppointmentCount} appointment or Mass request{incomingNotifications.pendingAppointmentCount === 1 ? '' : 's'} awaiting approval</p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActivePage('Announcements and Events')
+                      setNotificationsOpen(false)
+                    }}
+                  >
+                    Review incoming requests
+                  </button>
                   <strong>Parish updates</strong>
                   {upcomingActivities.length > 0 && (
                     <p>Next activity: {upcomingActivities[0].data.title || upcomingActivities[0].data.name}</p>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { apiRequest } from '../api.js'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import './SacramentAppointment.css'
@@ -7,20 +8,49 @@ import './SacramentAppointment.css'
 const sacramentNames = {
   baptism: 'Sacrament of Baptism',
   marriage: 'Sacrament of Marriage',
+  reconciliation: 'Sacrament of Reconciliation',
   'anointing-of-the-sick': 'Anointing of the Sick',
+  'mass-intention': 'Mass Intention',
 }
 
 const SacramentAppointment = () => {
   const { sacrament } = useParams()
   const sacramentName = sacramentNames[sacrament]
   const [notice, setNotice] = useState('')
+  const [noticeType, setNoticeType] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const localToday = new Date()
   localToday.setMinutes(localToday.getMinutes() - localToday.getTimezoneOffset())
   const minDate = localToday.toISOString().slice(0, 10)
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    setNotice('Online booking is not connected yet. Please contact the Parish Office to confirm your appointment.')
+    const formElement = event.currentTarget
+    setSubmitting(true)
+    setNotice('')
+    setNoticeType('')
+    const form = new FormData(formElement)
+    try {
+      await apiRequest('/api/v1/appointment-requests', {
+        method: 'POST',
+        body: {
+          service: sacramentName,
+          name: form.get('name'),
+          phone: form.get('phone'),
+          email: form.get('email'),
+          date: form.get('date'),
+          message: form.get('message'),
+        },
+      })
+      formElement.reset()
+      setNotice('Your request has been sent to the Parish Office for review. The office will confirm the date and time with you.')
+      setNoticeType('success')
+    } catch (error) {
+      setNotice(error.message)
+      setNoticeType('error')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   if (!sacramentName) {
@@ -35,18 +65,25 @@ const SacramentAppointment = () => {
         <section className="sacrament-booking-card" aria-labelledby="sacrament-booking-title">
           <p className="mass-section-kicker">PARISH APPOINTMENT</p>
           <h1 id="sacrament-booking-title">Book an Appointment</h1>
-          <p className="sacrament-booking-intro">Request an appointment for {sacramentName}. The Parish Office will confirm the date and time with you.</p>
+          <p className="sacrament-booking-intro">
+            Request {sacrament === 'mass-intention' ? 'a Mass intention' : `an appointment for ${sacramentName}`}. The Parish Office will review your request and confirm the date and time with you.
+          </p>
           <form className="sacrament-booking-form" onSubmit={handleSubmit}>
-            <input type="hidden" name="sacrament" value={sacramentName} />
+            <div className="sacrament-booking-tag" aria-label={`Selected service: ${sacramentName}`}>
+              <span>Selected service</span>
+              <strong>{sacramentName}</strong>
+            </div>
             <label>Full name<input name="name" autoComplete="name" required /></label>
             <div className="sacrament-booking-row">
-              <label>Phone number<input name="phone" type="tel" autoComplete="tel" required /></label>
-              <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
+              <label>Registered parishioner phone number<input name="phone" type="tel" autoComplete="tel" required /></label>
+              <label>Email address (optional)<input name="email" type="email" autoComplete="email" /></label>
             </div>
             <label>Preferred date<input name="date" type="date" min={minDate} required /></label>
             <label>Notes for the parish office<textarea name="message" rows="4" placeholder="Share any details that will help us arrange your appointment." /></label>
-            <button type="submit">Request Appointment</button>
-            {notice && <p className="sacrament-booking-notice" role="status">{notice}</p>}
+            <button type="submit" disabled={submitting}>
+              {submitting ? 'Sending request…' : sacrament === 'mass-intention' ? 'Request Mass Intention' : 'Request Appointment'}
+            </button>
+            {notice && <p className={`sacrament-booking-notice ${noticeType === 'error' ? 'is-error' : ''}`} role={noticeType === 'error' ? 'alert' : 'status'}>{notice}</p>}
           </form>
         </section>
       </main>

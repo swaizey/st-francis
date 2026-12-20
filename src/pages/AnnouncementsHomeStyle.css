@@ -186,7 +186,10 @@
   font-weight: 700;
   cursor: pointer;
 }
+.announcement-home-submit form > button:disabled { opacity: .65; cursor: wait; }
 .announcement-home-submit form > [role='status'] { margin: 0; color: #07552c; font-size: 12px; }
+.announcement-home-submit form > .announcement-home-form-error { margin: 0; color: #9d2922; font-size: 12px; }
+.announcement-home-submit form > .announcement-home-form-message { margin: 0; color: #07552c; font-size: 12px; }
 
 @media (max-width: 760px) {
   .announcement-home-submit { width: 94%; padding: 18px; }

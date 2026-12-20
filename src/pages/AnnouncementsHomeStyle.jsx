@@ -41,6 +41,9 @@ const AnnouncementsHomeStyle = () => {
   const [announcements, setAnnouncements] = useState([])
   const [loadingAnnouncements, setLoadingAnnouncements] = useState(true)
   const [announcementError, setAnnouncementError] = useState('')
+  const [submittingAnnouncement, setSubmittingAnnouncement] = useState(false)
+  const [submissionMessage, setSubmissionMessage] = useState('')
+  const [submissionError, setSubmissionError] = useState('')
 
   useEffect(() => {
     let active = true
@@ -63,6 +66,37 @@ const AnnouncementsHomeStyle = () => {
   const visibleAnnouncements = announcements.filter((item) => (
     activeCategory === 'All' || announcementCategory(item.type || 'General') === activeCategory
   ))
+
+  const submitAnnouncement = async (event) => {
+    event.preventDefault()
+    const form = event.currentTarget
+    setSubmittingAnnouncement(true)
+    setSubmissionMessage('')
+    setSubmissionError('')
+    const formData = new FormData(event.currentTarget)
+    const value = (name) => String(formData.get(name) || '').trim()
+    try {
+      await apiRequest('/api/v1/announcement-submissions', {
+        method: 'POST',
+        body: {
+          title: value('title'),
+          type: value('type'),
+          date: value('date'),
+          description: value('description'),
+          phone: value('phone'),
+          username: value('username'),
+          password: String(formData.get('password') || ''),
+        },
+      })
+      form.reset()
+      setSubmissionMessage('Your announcement was sent to the parish administrators for approval.')
+    } catch (error) {
+      setSubmissionError(error.message)
+    } finally {
+      setSubmittingAnnouncement(false)
+    }
+  }
+
   return (
     <div className="app-shell news-events-page announcements-home-style">
       <SiteHeader activePage="news" />
@@ -124,6 +158,52 @@ const AnnouncementsHomeStyle = () => {
               {!loadingEvents && !eventsError && upcomingEvents.length === 0 && <p className="announcement-home-empty">No upcoming events have been scheduled.</p>}
             </div>
           </section>
+        </section>
+
+        <section className="announcement-home-submit" aria-labelledby="announcement-submission-title">
+          <div className="announcement-home-submit-heading">
+            <h2 id="announcement-submission-title">Submit an Announcement</h2>
+            <p>Sign in with your parish posting credentials. An administrator will review your announcement before it is published.</p>
+          </div>
+          <form onSubmit={submitAnnouncement}>
+            <label>
+              <span>Announcement title</span>
+              <input name="title" type="text" maxLength="160" autoComplete="off" required />
+            </label>
+            <label>
+              <span>Category</span>
+              <select name="type" defaultValue="Parish Notices" required>
+                <option>Parish Notices</option>
+                <option>Events</option>
+                <option>Society News</option>
+              </select>
+            </label>
+            <label>
+              <span>Announcement date</span>
+              <input name="date" type="date" required />
+            </label>
+            <label className="announcement-home-description">
+              <span>Description</span>
+              <textarea name="description" rows="4" maxLength="2000" required />
+            </label>
+            <label>
+              <span>Registered parishioner phone number</span>
+              <input name="phone" type="tel" maxLength="24" autoComplete="tel" required />
+            </label>
+            <label>
+              <span>Posting username</span>
+              <input name="username" type="text" minLength="3" maxLength="64" pattern="[A-Za-z0-9._-]{3,64}" autoComplete="username" required />
+            </label>
+            <label>
+              <span>Posting password</span>
+              <input name="password" type="password" minLength="8" maxLength="256" autoComplete="current-password" required />
+            </label>
+            {submissionError && <p className="announcement-home-form-error" role="alert">{submissionError}</p>}
+            {submissionMessage && <p className="announcement-home-form-message" role="status">{submissionMessage}</p>}
+            <button type="submit" disabled={submittingAnnouncement}>
+              <Icon name="send" size={17} />{submittingAnnouncement ? 'Sending…' : 'Send for approval'}
+            </button>
+          </form>
         </section>
 
         <section className="news-events-quote" style={{ '--news-quote-image': `url(${eventImage})` }}>

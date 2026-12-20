@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { getSession } from '../auth.js'
 import { loadAdminRecords } from './adminData.js'
 import ContentForm from './ContentForm.jsx'
+import AnnouncementRequests from './AnnouncementRequests.jsx'
 import './Announcement.css'
 
 const iconPaths = {
@@ -129,6 +130,8 @@ function AnnouncementManagement({ onNotice }) {
           <p>Keep your parish informed and engaged</p>
         </div>
       </div>
+
+      <AnnouncementRequests onNotice={onNotice} />
 
       <section className="announcement-panel panel" aria-label="Announcements">
         <header className="announcement-panel-header">

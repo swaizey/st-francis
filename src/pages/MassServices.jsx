@@ -7,6 +7,7 @@ import baptismImage from '../assets/baptism.png'
 import marriageImage from '../assets/marriage.png'
 import reconciliationImage from '../assets/reconciliation.png'
 import anointingImage from '../assets/annointingofsick.png'
+import massScheduleImage from '../assets/massschedue.png'
 import { massScheduleIconImages } from '../massScheduleIcons.js'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
@@ -15,8 +16,9 @@ import './MassServices.css'
 const sacraments = [
   { name: 'Sacrament of Baptism', description: 'For infants, children and adults.', schedule: <>By appointment</>, appointment: 'baptism', image: baptismImage },
   { name: 'Sacrament of Marriage', description: 'A journey of love in Christ.', schedule: 'By appointment', appointment: 'marriage', image: marriageImage },
-  { name: 'Sacrament of Reconciliation', description: 'Experience God’s mercy.', schedule: <>Saturdays, After Morning Mass<br />and by appointment</>, image: reconciliationImage },
+  { name: 'Sacrament of Reconciliation', description: 'Experience God’s mercy.', schedule: <>Saturdays, After Morning Mass<br />and by appointment</>, appointment: 'reconciliation', image: reconciliationImage },
   { name: 'Anointing of the Sick', description: 'Strength and comfort in Christ.', schedule: 'By appointment', appointment: 'anointing-of-the-sick', image: anointingImage },
+  { name: 'Mass Intention', description: 'Request a Mass for a loved one or special intention.', schedule: 'By request', appointment: 'mass-intention', image: massScheduleImage },
 ]
 
 const Icon = ({ name }) => {
@@ -95,7 +97,7 @@ const MassServices = () => {
           <div className="sacrament-heading">
             <p className="mass-section-kicker">OUR SERVICES</p>
             <h2 id="sacraments-title">Sacrament Days &amp; Times</h2>
-            <p className="sacrament-schedule-intro">See when our sacraments are celebrated. Please contact the parish office to arrange an appointment.</p>
+            <p className="sacrament-schedule-intro">See when our sacraments are celebrated or request a Mass intention. The Parish Office will confirm appointment dates and times.</p>
           </div>
           <div className="sacrament-list">
             {sacraments.map((sacrament) => (
@@ -108,7 +110,7 @@ const MassServices = () => {
                 </div>
                 {sacrament.appointment && (
                   <Link className="sacrament-appointment-link" to={`/sacrament-appointment/${sacrament.appointment}`}>
-                    Book Appointment <span aria-hidden="true">→</span>
+                    {sacrament.appointment === 'mass-intention' ? 'Request Mass Intention' : 'Book Appointment'} <span aria-hidden="true">→</span>
                   </Link>
                 )}
               </article>
