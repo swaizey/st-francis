@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiRequest } from '../api.js'
+import useTurnstile from '../hooks/useTurnstile.js'
 import useUpcomingEvents from '../hooks/useUpcomingEvents.js'
 import heroImage from '../assets/homehero.png'
 import mobileHeroImage from '../assets/homeheromobile.png'
@@ -44,6 +45,12 @@ const AnnouncementsHomeStyle = () => {
   const [submittingAnnouncement, setSubmittingAnnouncement] = useState(false)
   const [submissionMessage, setSubmissionMessage] = useState('')
   const [submissionError, setSubmissionError] = useState('')
+  const {
+    containerRef: turnstileContainerRef,
+    error: turnstileError,
+    takeToken: takeTurnstileToken,
+    reset: resetTurnstile,
+  } = useTurnstile('announcement')
 
   useEffect(() => {
     let active = true
@@ -76,6 +83,8 @@ const AnnouncementsHomeStyle = () => {
     const formData = new FormData(event.currentTarget)
     const value = (name) => String(formData.get(name) || '').trim()
     try {
+      const turnstileToken = takeTurnstileToken()
+      if (!turnstileToken) throw new Error('Complete the security check before submitting your announcement.')
       await apiRequest('/api/v1/announcement-submissions', {
         method: 'POST',
         body: {
@@ -86,6 +95,7 @@ const AnnouncementsHomeStyle = () => {
           phone: value('phone'),
           username: value('username'),
           password: String(formData.get('password') || ''),
+          'cf-turnstile-response': turnstileToken,
         },
       })
       form.reset()
@@ -93,6 +103,7 @@ const AnnouncementsHomeStyle = () => {
     } catch (error) {
       setSubmissionError(error.message)
     } finally {
+      resetTurnstile()
       setSubmittingAnnouncement(false)
     }
   }
@@ -198,6 +209,8 @@ const AnnouncementsHomeStyle = () => {
               <span>Posting password</span>
               <input name="password" type="password" minLength="8" maxLength="256" autoComplete="current-password" required />
             </label>
+            <div ref={turnstileContainerRef} />
+            {turnstileError && <p role="alert">{turnstileError}</p>}
             {submissionError && <p className="announcement-home-form-error" role="alert">{submissionError}</p>}
             {submissionMessage && <p className="announcement-home-form-message" role="status">{submissionMessage}</p>}
             <button type="submit" disabled={submittingAnnouncement}>

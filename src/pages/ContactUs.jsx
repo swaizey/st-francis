@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiRequest } from '../api.js'
+import useTurnstile from '../hooks/useTurnstile.js'
 import heroImage from '../assets/homehero.png'
 import mobileHeroImage from '../assets/homeheromobile.png'
 import SiteHeader from '../components/SiteHeader.jsx'
@@ -51,6 +52,12 @@ const Icon = ({ name }) => {
 const ContactUs = () => {
   const [formNotice, setFormNotice] = useState({ message: '', type: '' })
   const [sending, setSending] = useState(false)
+  const {
+    containerRef: turnstileContainerRef,
+    error: turnstileError,
+    takeToken: takeTurnstileToken,
+    reset: resetTurnstile,
+  } = useTurnstile('contact')
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -59,6 +66,8 @@ const ContactUs = () => {
     setSending(true)
     setFormNotice({ message: '', type: '' })
     try {
+      const turnstileToken = takeTurnstileToken()
+      if (!turnstileToken) throw new Error('Complete the security check before sending your message.')
       const result = await apiRequest('/api/v1/contact-messages', {
         method: 'POST',
         body: {
@@ -66,6 +75,7 @@ const ContactUs = () => {
           email: formData.get('email'),
           phone: formData.get('phone'),
           message: formData.get('message'),
+          'cf-turnstile-response': turnstileToken,
         },
       })
       if (!result?.message) throw new Error('The server did not confirm receipt of your message.')
@@ -74,6 +84,7 @@ const ContactUs = () => {
     } catch (error) {
       setFormNotice({ message: error.message, type: 'error' })
     } finally {
+      resetTurnstile()
       setSending(false)
     }
   }
@@ -128,6 +139,8 @@ const ContactUs = () => {
                 <span className="visually-hidden">Your Message</span>
                 <textarea name="message" maxLength="5000" placeholder="Your Message" rows="3" required />
               </label>
+              <div ref={turnstileContainerRef} />
+              {turnstileError && <p role="alert">{turnstileError}</p>}
               <button type="submit" disabled={sending}><Icon name="send" />{sending ? 'Sending…' : 'Send Message'}</button>
               {formNotice.message && <p className={`contact-form-notice ${formNotice.type}`} role={formNotice.type === 'error' ? 'alert' : 'status'}>{formNotice.message}</p>}
             </form>

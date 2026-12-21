@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiRequest, apiUpload } from '../api.js'
+import useTurnstile from '../hooks/useTurnstile.js'
 import usePublicSocieties from '../hooks/usePublicSocieties.js'
 import './ParishionerRegistration.css'
 import './AccountWideLayouts.css'
@@ -71,6 +72,20 @@ const ParishionerRegistration = () => {
   const [notice, setNotice] = useState('')
   const [noticeType, setNoticeType] = useState('info')
   const [submitting, setSubmitting] = useState(false)
+  const uploadedFiles = useRef(new WeakMap())
+  const hasUploads = Boolean(profileImage || Object.values(sacramentCertificates).some(Boolean))
+  const {
+    containerRef: signupContainerRef,
+    error: signupTurnstileError,
+    waitForToken: waitForSignupToken,
+    reset: resetSignupTurnstile,
+  } = useTurnstile('signup')
+  const {
+    containerRef: uploadContainerRef,
+    error: uploadTurnstileError,
+    waitForToken: waitForUploadToken,
+    reset: resetUploadTurnstile,
+  } = useTurnstile('parishioner_upload', hasUploads)
 
   useEffect(() => () => {
     if (profilePreview) URL.revokeObjectURL(profilePreview)
@@ -116,6 +131,27 @@ const ParishionerRegistration = () => {
     }
   }, [familyName])
 
+  const uploadRegistrationFile = async (file, category) => {
+    const existingUpload = uploadedFiles.current.get(file)
+    if (existingUpload) return existingUpload
+
+    const turnstileToken = await waitForUploadToken()
+    try {
+      const upload = await apiUpload(
+        '/api/v1/parishioners/upload',
+        file,
+        category,
+        undefined,
+        {},
+        turnstileToken,
+      )
+      uploadedFiles.current.set(file, upload)
+      return upload
+    } finally {
+      resetUploadTurnstile()
+    }
+  }
+
   const handleSubmit = async (event) => {
     event.preventDefault()
     setNotice('')
@@ -151,38 +187,46 @@ const ParishionerRegistration = () => {
         body: { phone: formData.get('phone'), checkPhoneOnly: true },
       })
       const profileMedia = profileImage
-        ? await apiUpload('/api/v1/parishioners/upload', profileImage, 'Parishioner Profile')
+        ? await uploadRegistrationFile(profileImage, 'Parishioner Profile')
         : null
-      const certificates = await Promise.all(
-        selectedSacraments.filter((sacrament) => sacramentCertificates[sacrament]).map(async (sacrament) => ({
-          sacrament,
-          mediaId: (await apiUpload('/api/v1/parishioners/upload', sacramentCertificates[sacrament], 'Sacrament Certificate')).id,
-        })),
-      )
-      await apiRequest('/api/v1/parishioners/register', {
-        method: 'POST',
-        body: {
-          fullName: formData.get('fullName'),
-          phone: formData.get('phone'),
-          familyName: formData.get('familyName'),
-          selectedFamilyMembers: selectedFamily?.members.map((member) => member.name) ?? null,
-          houseAddress: formData.get('houseAddress'),
-          stateOfOrigin: formData.get('stateOfOrigin'),
-          localGovernmentArea: formData.get('localGovernmentArea'),
-          dateOfBirth: formData.get('dateOfBirth'),
-          maritalStatus,
-          roleInFamily: maritalStatus === 'Married' ? formData.get('roleInFamily') : null,
-          motherName: maritalStatus === 'Single' ? formData.get('motherName') : null,
-          fatherName: maritalStatus === 'Single' ? formData.get('fatherName') : null,
-          familyMembers: maritalStatus === 'Married'
-            ? familyMembers.map(({ name, gender, role }) => ({ name, gender, role }))
-            : [],
-          sacramentsReceived: selectedSacraments,
-          societies: selectedSocieties,
-          profileImageId: profileMedia?.id,
-          sacramentCertificates: certificates,
-        },
-      })
+      const certificates = []
+      for (const sacrament of selectedSacraments) {
+        const file = sacramentCertificates[sacrament]
+        if (file) {
+          const upload = await uploadRegistrationFile(file, 'Sacrament Certificate')
+          certificates.push({ sacrament, mediaId: upload.id })
+        }
+      }
+      const turnstileToken = await waitForSignupToken()
+      try {
+        await apiRequest('/api/v1/parishioners/register', {
+          method: 'POST',
+          body: {
+            fullName: formData.get('fullName'),
+            phone: formData.get('phone'),
+            familyName: formData.get('familyName'),
+            selectedFamilyMembers: selectedFamily?.members.map((member) => member.name) ?? null,
+            houseAddress: formData.get('houseAddress'),
+            stateOfOrigin: formData.get('stateOfOrigin'),
+            localGovernmentArea: formData.get('localGovernmentArea'),
+            dateOfBirth: formData.get('dateOfBirth'),
+            maritalStatus,
+            roleInFamily: maritalStatus === 'Married' ? formData.get('roleInFamily') : null,
+            motherName: maritalStatus === 'Single' ? formData.get('motherName') : null,
+            fatherName: maritalStatus === 'Single' ? formData.get('fatherName') : null,
+            familyMembers: maritalStatus === 'Married'
+              ? familyMembers.map(({ name, gender, role }) => ({ name, gender, role }))
+              : [],
+            sacramentsReceived: selectedSacraments,
+            societies: selectedSocieties,
+            profileImageId: profileMedia?.id,
+            sacramentCertificates: certificates,
+            'cf-turnstile-response': turnstileToken,
+          },
+        })
+      } finally {
+        resetSignupTurnstile()
+      }
       form.reset()
       setMaritalStatus('Single')
       setFamilyMembers([])
@@ -194,6 +238,7 @@ const ParishionerRegistration = () => {
       setPhone('')
       setProfileImage(null)
       setSacramentCertificates({})
+      uploadedFiles.current = new WeakMap()
       setSelectedSacraments([])
       setSelectedSocieties([])
       setNoticeType('success')
@@ -502,6 +547,15 @@ const ParishionerRegistration = () => {
           </div>
         </fieldset>
 
+        {hasUploads && (
+          <div className="parishioner-registration-note">
+            <p>Complete a fresh security check for each profile or certificate upload.</p>
+            <div ref={uploadContainerRef} />
+            {uploadTurnstileError && <p role="alert">{uploadTurnstileError}</p>}
+          </div>
+        )}
+        <div ref={signupContainerRef} />
+        {signupTurnstileError && <p className="parishioner-notice error" role="alert">{signupTurnstileError}</p>}
         <button className="parishioner-submit" type="submit" disabled={submitting || familyLookup.status === 'loading'}>
           <span><FormIcon name="check" /></span>
           {submitting ? 'Submitting...' : 'Register'}

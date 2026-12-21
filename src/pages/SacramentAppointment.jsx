@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { apiRequest } from '../api.js'
+import useTurnstile from '../hooks/useTurnstile.js'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import './SacramentAppointment.css'
@@ -19,6 +20,12 @@ const SacramentAppointment = () => {
   const [notice, setNotice] = useState('')
   const [noticeType, setNoticeType] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const {
+    containerRef: turnstileContainerRef,
+    error: turnstileError,
+    takeToken: takeTurnstileToken,
+    reset: resetTurnstile,
+  } = useTurnstile('appointment')
   const localToday = new Date()
   localToday.setMinutes(localToday.getMinutes() - localToday.getTimezoneOffset())
   const minDate = localToday.toISOString().slice(0, 10)
@@ -31,6 +38,8 @@ const SacramentAppointment = () => {
     setNoticeType('')
     const form = new FormData(formElement)
     try {
+      const turnstileToken = takeTurnstileToken()
+      if (!turnstileToken) throw new Error('Complete the security check before sending your request.')
       await apiRequest('/api/v1/appointment-requests', {
         method: 'POST',
         body: {
@@ -40,6 +49,7 @@ const SacramentAppointment = () => {
           email: form.get('email'),
           date: form.get('date'),
           message: form.get('message'),
+          'cf-turnstile-response': turnstileToken,
         },
       })
       formElement.reset()
@@ -49,6 +59,7 @@ const SacramentAppointment = () => {
       setNotice(error.message)
       setNoticeType('error')
     } finally {
+      resetTurnstile()
       setSubmitting(false)
     }
   }
@@ -80,6 +91,8 @@ const SacramentAppointment = () => {
             </div>
             <label>Preferred date<input name="date" type="date" min={minDate} required /></label>
             <label>Notes for the parish office<textarea name="message" rows="4" placeholder="Share any details that will help us arrange your appointment." /></label>
+            <div ref={turnstileContainerRef} />
+            {turnstileError && <p role="alert">{turnstileError}</p>}
             <button type="submit" disabled={submitting}>
               {submitting ? 'Sending request…' : sacrament === 'mass-intention' ? 'Request Mass Intention' : 'Request Appointment'}
             </button>

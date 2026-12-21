@@ -31,13 +31,14 @@ export async function apiRequest(path, { method = 'GET', body, token } = {}) {
   return result
 }
 
-export async function apiUpload(path, file, category, token, metadata = {}) {
+export async function apiUpload(path, file, category, token, metadata = {}, turnstileToken) {
   const query = new URLSearchParams({ filename: file.name, category })
   Object.entries(metadata).forEach(([key, value]) => {
     if (value) query.set(key, value)
   })
   const headers = { 'Content-Type': file.type || 'application/octet-stream' }
   if (token) headers.Authorization = `Bearer ${token}`
+  if (turnstileToken) headers['cf-turnstile-response'] = turnstileToken
   const response = await fetch(apiUrl(`${path}?${query}`), {
     method: 'POST',
     headers,

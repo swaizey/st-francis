@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ParishLogo from '../components/ParishLogo.jsx'
+import useTurnstile from '../hooks/useTurnstile.js'
 import { authRequest, clearSession, getSession, saveSession } from '../auth.js'
 import './Login.css'
 import './AccountWideLayouts.css'
@@ -40,6 +41,12 @@ const Login = () => {
   const [busy, setBusy] = useState(false)
   const isAdminSession = session?.user?.role === 'admin' || session?.user?.role === 'super_admin'
   const changingPassword = Boolean(isAdminSession && session.user.mustChangePassword)
+  const {
+    containerRef: turnstileContainerRef,
+    error: turnstileError,
+    takeToken: takeTurnstileToken,
+    reset: resetTurnstile,
+  } = useTurnstile('login', !changingPassword)
 
   useEffect(() => {
     if (session?.token && !isAdminSession) {
@@ -82,15 +89,19 @@ const Login = () => {
         return
       }
 
+      const turnstileToken = takeTurnstileToken()
+      if (!turnstileToken) throw new Error('Complete the security check before signing in.')
       const result = await authRequest('login', {
         email: formData.get('email'),
         phone: formData.get('phone'),
         password: formData.get('password'),
+        'cf-turnstile-response': turnstileToken,
       })
       finishSignIn(result, formData.get('remember') === 'on')
     } catch (error) {
       setNotice(error.message)
     } finally {
+      if (!changingPassword) resetTurnstile()
       setBusy(false)
     }
   }
@@ -188,6 +199,8 @@ const Login = () => {
                   Need a password reset?
                 </button>
               </div>
+              <div ref={turnstileContainerRef} />
+              {turnstileError && <p className="login-notice" role="alert">{turnstileError}</p>}
               <button className="login-submit" type="submit" disabled={busy}>Sign In</button>
             </>
           )}
