@@ -249,6 +249,71 @@
   width: 210px;
 }
 
+.notification-popover {
+  width: min(440px, calc(100vw - 28px));
+  max-height: min(72vh, 640px);
+  overflow-y: auto;
+}
+
+.notification-popover-title {
+  margin-bottom: 12px !important;
+}
+
+.notification-list {
+  display: grid;
+  gap: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #f2e7dc;
+}
+
+.notification-item > div {
+  min-width: 0;
+}
+
+.notification-item strong {
+  margin: 0 0 4px;
+  color: var(--admin-ink);
+  overflow-wrap: anywhere;
+}
+
+.notification-item p {
+  margin: 0 0 5px;
+  color: var(--admin-muted);
+}
+
+.notification-item time {
+  color: #8a7b7c;
+  font-size: 11px;
+}
+
+.admin-popover .notification-item button {
+  width: auto;
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border: 1px solid #f1d8bb;
+  border-radius: 8px;
+  background: #fff5e8;
+  color: var(--admin-red);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.notification-section-title {
+  padding-top: 12px;
+  border-top: 1px solid #f2e7dc;
+}
+
 .admin-content {
   max-width: 1600px;
   margin: 0 auto;
@@ -989,6 +1054,14 @@
   .admin-topbar {
     height: 57px;
     padding: 0 13px;
+  }
+
+  .notification-popover {
+    position: fixed;
+    top: 62px;
+    right: 12px;
+    width: min(440px, calc(100vw - 24px));
+    max-height: calc(100vh - 78px);
   }
 
   .topbar-actions {

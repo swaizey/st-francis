@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiRequest } from '../api.js'
 import { clearSession, getSession } from '../auth.js'
@@ -147,9 +147,10 @@ function AdminDashboard() {
   const [notice, setNotice] = useState('')
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [adminMenuOpen, setAdminMenuOpen] = useState(false)
+  const notificationAnchorRef = useRef(null)
+  const adminMenuAnchorRef = useRef(null)
   const [incomingNotifications, setIncomingNotifications] = useState({
-    pendingAnnouncementCount: 0,
-    pendingAppointmentCount: 0,
+    notifications: [],
     loading: true,
     error: '',
   })
@@ -198,16 +199,18 @@ function AdminDashboard() {
     const refreshNotifications = async () => {
       try {
         const result = await apiRequest('/api/v1/admin-notifications', { token: session.token })
-        if (
-          !Number.isSafeInteger(result.pendingAnnouncementCount) ||
-          !Number.isSafeInteger(result.pendingAppointmentCount)
-        ) {
-          throw new Error('The server returned invalid incoming request counts.')
+        if (!Array.isArray(result.notifications) || result.notifications.some((item) => (
+          typeof item?.id !== 'string'
+          || !['announcement', 'appointment'].includes(item?.type)
+          || typeof item?.title !== 'string'
+          || typeof item?.detail !== 'string'
+          || typeof item?.createdAt !== 'string'
+        ))) {
+          throw new Error('The server returned an invalid incoming notification list.')
         }
         if (active) {
           setIncomingNotifications({
-            pendingAnnouncementCount: result.pendingAnnouncementCount,
-            pendingAppointmentCount: result.pendingAppointmentCount,
+            notifications: result.notifications,
             loading: false,
             error: '',
           })
@@ -225,8 +228,39 @@ function AdminDashboard() {
     }
   }, [session.token])
 
-  const incomingRequestCount = incomingNotifications.pendingAnnouncementCount
-    + incomingNotifications.pendingAppointmentCount
+  useEffect(() => {
+    const closePopoversOnOutsideClick = (event) => {
+      if (
+        notificationAnchorRef.current?.contains(event.target)
+        || adminMenuAnchorRef.current?.contains(event.target)
+      ) return
+      setNotificationsOpen(false)
+      setAdminMenuOpen(false)
+    }
+
+    document.addEventListener('pointerdown', closePopoversOnOutsideClick)
+    return () => document.removeEventListener('pointerdown', closePopoversOnOutsideClick)
+  }, [])
+
+  const incomingRequestCount = incomingNotifications.notifications.length
+
+  const markNotificationRead = async (notification) => {
+    try {
+      await apiRequest('/api/v1/admin-notifications', {
+        method: 'PATCH',
+        body: { type: notification.type, id: notification.id, status: 'read' },
+        token: session.token,
+      })
+      setIncomingNotifications((current) => ({
+        ...current,
+        notifications: current.notifications.filter((item) => (
+          item.type !== notification.type || item.id !== notification.id
+        )),
+      }))
+    } catch (error) {
+      setIncomingNotifications((current) => ({ ...current, error: error.message }))
+    }
+  }
 
   const upcomingActivities = useMemo(() => dashboardRecords.activities
     .filter((record) => {
@@ -305,7 +339,7 @@ function AdminDashboard() {
             <Icon name="menu" size={24} />
           </button>
           <div className="topbar-actions">
-            <div className="topbar-popover-anchor">
+            <div className="topbar-popover-anchor" ref={notificationAnchorRef}>
               <button
                 type="button"
                 className="topbar-icon-button notification-button"
@@ -322,18 +356,34 @@ function AdminDashboard() {
                 )}
               </button>
               {notificationsOpen && (
-                <div className="admin-popover">
-                  <strong>Incoming requests</strong>
+                <div className="admin-popover notification-popover" aria-label="Notifications">
+                  <strong className="notification-popover-title">Incoming requests</strong>
                   {incomingNotifications.error && <p role="alert">{incomingNotifications.error}</p>}
                   {!incomingNotifications.error && incomingNotifications.loading && <p role="status">Checking for requests…</p>}
                   {!incomingNotifications.loading && !incomingNotifications.error && incomingRequestCount === 0 && (
-                    <p>No requests are awaiting review.</p>
+                    <p>No unread requests.</p>
                   )}
-                  {incomingNotifications.pendingAnnouncementCount > 0 && (
-                    <p>{incomingNotifications.pendingAnnouncementCount} announcement{incomingNotifications.pendingAnnouncementCount === 1 ? '' : 's'} awaiting approval</p>
-                  )}
-                  {incomingNotifications.pendingAppointmentCount > 0 && (
-                    <p>{incomingNotifications.pendingAppointmentCount} appointment or Mass request{incomingNotifications.pendingAppointmentCount === 1 ? '' : 's'} awaiting approval</p>
+                  {incomingNotifications.notifications.length > 0 && (
+                    <ul className="notification-list">
+                      {incomingNotifications.notifications.map((notification) => (
+                        <li className="notification-item" key={`${notification.type}:${notification.id}`}>
+                          <div>
+                            <strong>{notification.title}</strong>
+                            <p>{notification.detail}</p>
+                            <time dateTime={notification.createdAt}>
+                              {new Date(notification.createdAt).toLocaleString()}
+                            </time>
+                          </div>
+                          <button
+                            type="button"
+                            aria-label={`Mark ${notification.title} as read`}
+                            onClick={() => markNotificationRead(notification)}
+                          >
+                            Mark read
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   )}
                   <button
                     type="button"
@@ -344,7 +394,7 @@ function AdminDashboard() {
                   >
                     Review incoming requests
                   </button>
-                  <strong>Parish updates</strong>
+                  <strong className="notification-section-title">Parish updates</strong>
                   {upcomingActivities.length > 0 && (
                     <p>Next activity: {upcomingActivities[0].data.title || upcomingActivities[0].data.name}</p>
                   )}
@@ -353,7 +403,7 @@ function AdminDashboard() {
                 </div>
               )}
             </div>
-            <div className="topbar-popover-anchor">
+            <div className="topbar-popover-anchor" ref={adminMenuAnchorRef}>
               <button
                 type="button"
                 className="admin-profile-button"
