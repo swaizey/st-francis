@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
-import { authGet, clearSession, getSession } from '../auth.js'
+import { authGet, clearSession, getSession, logout } from '../auth.js'
 import './Profile.css'
 
 const ProfileIcon = ({ name }) => {
@@ -36,15 +36,15 @@ const ProfileIcon = ({ name }) => {
 
 const Profile = () => {
   const navigate = useNavigate()
-  const session = getSession()
+  const [session] = useState(getSession)
   const [user, setUser] = useState(session?.user)
   const [failedPictureUrl, setFailedPictureUrl] = useState('')
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
-    if (!session?.token) return
+    if (!session?.user) return
 
-    authGet('me', session.token)
+    authGet('me')
       .then((result) => setUser(result.user))
       .catch((error) => {
         if (error.status === 401) {
@@ -54,7 +54,7 @@ const Profile = () => {
         }
         setNotice(error.message)
       })
-  }, [navigate, session?.token])
+  }, [navigate, session])
 
   const fullName = user?.fullName || 'Parishioner'
   const initials = fullName
@@ -125,9 +125,13 @@ const Profile = () => {
           <button
             type="button"
             className="profile-action"
-            onClick={() => {
-              clearSession()
-              navigate('/admin/login', { replace: true })
+            onClick={async () => {
+              try {
+                await logout()
+                navigate('/admin/login', { replace: true })
+              } catch (error) {
+                setNotice(error.message)
+              }
             }}
           >
             <ProfileIcon name="logout" />

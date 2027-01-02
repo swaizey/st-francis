@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiRequest } from '../api.js'
-import { clearSession, getSession } from '../auth.js'
+import { getSession, logout } from '../auth.js'
 import { loadAdminFamilies, loadAdminRecords } from './adminData.js'
 import mobileHeroImage from '../assets/homeheromobile.png'
 import './AdminDashboard.css'
@@ -423,9 +423,13 @@ function AdminDashboard() {
                   <button type="button" onClick={() => setNotice('Account settings are not connected yet.')}>Account settings</button>
                   <button
                     type="button"
-                    onClick={() => {
-                      clearSession()
-                      navigate('/admin/login', { replace: true })
+                    onClick={async () => {
+                      try {
+                        await logout()
+                        navigate('/admin/login', { replace: true })
+                      } catch (error) {
+                        setNotice(error.message)
+                      }
                     }}
                   >
                     Sign out

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ParishLogo from '../components/ParishLogo.jsx'
 import useTurnstile from '../hooks/useTurnstile.js'
-import { authRequest, clearSession, getSession, saveSession } from '../auth.js'
+import { authRequest, clearSession, getSession, logout, saveSession } from '../auth.js'
 import './Login.css'
 import './AccountWideLayouts.css'
 
@@ -49,11 +49,11 @@ const Login = () => {
   } = useTurnstile('login', !changingPassword)
 
   useEffect(() => {
-    if (session?.token && !isAdminSession) {
+    if (session?.user && !isAdminSession) {
       clearSession()
       return
     }
-    if (session?.token && !changingPassword) {
+    if (session?.user && !changingPassword) {
       navigate('/', { replace: true })
     }
   }, [changingPassword, isAdminSession, navigate, session])
@@ -82,8 +82,11 @@ const Login = () => {
         }
         const result = await authRequest(
           'change-password',
-          { currentPassword: formData.get('currentPassword'), newPassword },
-          session.token,
+          {
+            currentPassword: formData.get('currentPassword'),
+            newPassword,
+            rememberMe: session.rememberMe,
+          },
         )
         finishSignIn(result, session.rememberMe)
         return
@@ -95,6 +98,7 @@ const Login = () => {
         email: formData.get('email'),
         phone: formData.get('phone'),
         password: formData.get('password'),
+        rememberMe: formData.get('remember') === 'on',
         'cf-turnstile-response': turnstileToken,
       })
       finishSignIn(result, formData.get('remember') === 'on')
@@ -133,21 +137,24 @@ const Login = () => {
               <div className="login-field">
                 <LoginIcon name="lock" />
                 <label className="visually-hidden" htmlFor="login-new-password">New password</label>
-                <input id="login-new-password" name="newPassword" type="password" autoComplete="new-password" placeholder="New Password (8+ characters)" minLength="8" required />
+                <input id="login-new-password" name="newPassword" type="password" autoComplete="new-password" placeholder="New Password (12+ characters)" minLength="12" required />
               </div>
               <div className="login-field">
                 <LoginIcon name="lock" />
                 <label className="visually-hidden" htmlFor="login-confirm-password">Confirm new password</label>
-                <input id="login-confirm-password" name="confirmPassword" type="password" autoComplete="new-password" placeholder="Confirm New Password" minLength="8" required />
+                <input id="login-confirm-password" name="confirmPassword" type="password" autoComplete="new-password" placeholder="Confirm New Password" minLength="12" required />
               </div>
               <button className="login-submit" type="submit" disabled={busy}>Update Password</button>
               <button
                 type="button"
                 className="login-text-button"
-                onClick={() => {
-                  clearSession()
+                onClick={async () => {
+                  try {
+                    await logout()
+                  } catch (error) {
+                    setNotice(error.message)
+                  }
                   setSession(null)
-                  setNotice('')
                 }}
               >
                 Sign out instead
