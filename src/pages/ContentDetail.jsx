@@ -4,6 +4,9 @@ import { apiRequest, apiUrl } from '../api.js'
 import SiteHeader from '../components/SiteHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import { getContentById } from '../parishContent.js'
+import heroImage from '../assets/homehero.png'
+import mobileHeroImage from '../assets/homeheromobile.png'
+import detailImage from '../assets/gallery1.png'
 import './ContentDetail.css'
 
 const pageTypes = {
@@ -20,7 +23,21 @@ const ContentDetail = ({ type }) => {
   const [societyState, setSocietyState] = useState({ id: null, item: null, error: '' })
   const [eventState, setEventState] = useState({ id: null, item: null, error: '' })
   const [galleryState, setGalleryState] = useState({ id: null, item: null, error: '' })
+  const [announcementList, setAnnouncementList] = useState([])
   const activePage = type === 'gallery' ? 'gallery' : ['announcement', 'event'].includes(type) ? 'news' : ''
+
+  useEffect(() => {
+    if (type !== 'announcement') return
+    let active = true
+    apiRequest('/api/v1/announcements?limit=100')
+      .then((result) => {
+        if (active && Array.isArray(result.announcements)) setAnnouncementList(result.announcements)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [type])
 
   useEffect(() => {
     let active = true
@@ -152,6 +169,92 @@ const ContentDetail = ({ type }) => {
     ? new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(parsedDate)
     : null
   const image = item.imageUrl ? apiUrl(item.imageUrl) : item.image
+
+  if (type === 'announcement') {
+    const otherAnnouncements = announcementList.filter((entry) => entry.id !== id).slice(0, 2)
+    const dateParts = parsedDate && !Number.isNaN(parsedDate.getTime())
+      ? {
+          month: new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(parsedDate),
+          day: new Intl.DateTimeFormat('en', { day: '2-digit', timeZone: 'UTC' }).format(parsedDate),
+          year: new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'UTC' }).format(parsedDate),
+        }
+      : { month: 'Jan', day: '--', year: '' }
+
+    return (
+      <div className="app-shell content-detail-shell announcement-detail-shell">
+        <SiteHeader activePage="news" />
+        <main>
+          <section
+            className="announcement-detail-hero"
+            style={{ '--announcement-detail-hero': `url(${heroImage})`, '--announcement-detail-mobile-hero': `url(${mobileHeroImage})` }}
+          >
+            <div>
+              <h1>Learn More</h1>
+              <span aria-hidden="true" />
+              <p>Get the full details about our announcement<br />or upcoming event.</p>
+            </div>
+          </section>
+
+          <section className="announcement-detail-page">
+            <article className="announcement-detail-card">
+              <div className="announcement-detail-copy">
+                <span className="announcement-detail-type">{item.type || item.category || 'Announcement'}</span>
+                <h2>{title}</h2>
+                <div className="announcement-detail-meta">
+                  <time dateTime={dateValue}>
+                    <span aria-hidden="true">▦</span>
+                    {`${dateParts.month} ${dateParts.day}, ${dateParts.year}`}
+                  </time>
+                  <span><b aria-hidden="true">♟</b> {item.audience || 'All Parishioners'}</span>
+                </div>
+                <p>{item.description}</p>
+                {item.tagline && <p>{item.tagline}</p>}
+                {item.priority && item.priority !== 'General' && <p><strong>Priority:</strong> {item.priority}</p>}
+              </div>
+              <div className="announcement-detail-image">
+                <img src={image || detailImage} alt={title} />
+              </div>
+            </article>
+
+            <section className="announcement-info-band" aria-label="More information">
+              <span className="announcement-info-icon" aria-hidden="true">i</span>
+              <div>
+                <h2>For More Information</h2>
+                <p>Please contact the Parish Office or visit the church notice board.</p>
+              </div>
+              <Link to="/contact">☎ Contact Us</Link>
+            </section>
+
+            <section className="announcement-other-section" aria-labelledby="other-announcements-title">
+              <h2 id="other-announcements-title">Other Announcements</h2>
+              <div className="announcement-other-grid">
+                {otherAnnouncements.map((entry) => {
+                  const entryDate = entry.date ? new Date(entry.date) : null
+                  const entryLabel = entryDate && !Number.isNaN(entryDate.getTime())
+                    ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(entryDate)
+                    : 'Date not set'
+                  return (
+                    <article className="announcement-other-card" key={entry.id}>
+                      <div>
+                        <img src={entry.imageUrl ? apiUrl(entry.imageUrl) : detailImage} alt="" />
+                      </div>
+                      <div>
+                        <h3><span aria-hidden="true">▦</span> {entry.title}</h3>
+                        <time dateTime={entry.date}>{entryLabel}</time>
+                        <p>{entry.description}</p>
+                        <Link to={`/announcements/${entry.id}`}>Read More <span aria-hidden="true">›</span></Link>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            </section>
+          </section>
+        </main>
+        <Footer />
+      </div>
+    )
+  }
 
   return (
     <div className="app-shell content-detail-shell">
